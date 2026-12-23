@@ -47,6 +47,8 @@ npm install @codemirror/state @codemirror/view @codemirror/commands \
 
 React 18 or 19 is also a peer dependency (`react` + `react-dom`). Stylo ships **ES modules only** — there is no CommonJS build — so it needs a bundler (Vite, Next.js, …) or a native-ESM runtime. Stylesheet imports are in [Usage](#usage); the full setup checklist is in the [integration guide](./docs/wiki/guides/integration.md#requirements).
 
+KaTeX and the `remark` / `rehype` libraries are regular dependencies: they install with Stylo, and your bundler takes them from `node_modules` ([ADR-018](./docs/decisions/018-preview-libraries-external.md)). To run a newer KaTeX than Stylo asks for, see [overriding `katex`](./docs/wiki/guides/integration.md#overriding-katex).
+
 The optional `@damiro/stylo/toolbar-settings` component (an end-user toolbar customizer) additionally needs `@dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities` — optional peers, install them only if you render it. See [its reference](./docs/wiki/reference/toolbar-settings.md).
 
 ---
@@ -89,7 +91,7 @@ Styling and icon decisions are recorded in [ADR-002](./docs/decisions/002-editor
 ```tsx
 import { Stylo, type StyloHandle } from "@damiro/stylo"
 import "@damiro/stylo/styles.css"
-import "@damiro/stylo/katex.css" // KaTeX stylesheet + fonts (or import "katex/dist/katex.min.css")
+import "@damiro/stylo/katex.css" // KaTeX stylesheet + fonts, from the copy Stylo runs
 
 function Editor() {
   const [doc, setDoc] = useState("# Hello\n\nInline math: $e^{i\\pi} + 1 = 0$")

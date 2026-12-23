@@ -6,6 +6,14 @@ Notable changes to Stylo. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **KaTeX, `react-markdown` and the remark/rehype libraries are no longer bundled into `dist/`.** They were already dependencies, so they were installed as well as bundled; now your bundler takes the installed copies. The tarball is about 60% smaller, an app that already renders Markdown with these libraries ships them once, and an app that uses them only through Stylo grows by about 5 kB gzipped. An app that depends on a newer `katex` itself and sets no override ends up with two older copies beside its own, about 82 kB gzipped more than before. See [ADR-018](./docs/decisions/018-preview-libraries-external.md).
+
+### Fixed
+
+- **Overriding `katex` in your app now changes the engine that runs, not only the stylesheet.** This is how to take the fix for [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7) (low severity) before `rehype-katex` and `micromark-extension-math` allow it; a default install still gets `katex@0.16.47`. **On 0.25.1 and earlier the same override breaks math layout and leaves the old engine running,** while `npm audit` comes back clean, so update Stylo before you add it. The npm, pnpm and Yarn forms are in the [integration guide](./docs/wiki/guides/integration.md#overriding-katex).
+
 ## [0.25.1] - 2026-12-24
 
 ### Fixed
