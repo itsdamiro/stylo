@@ -14,6 +14,9 @@
   "keywords": [
     "react",
     "markdown",
+    "markdown-editor",
+    "react-markdown-editor",
+    "md-editor",
     "editor",
     "codemirror",
     "katex",
@@ -27,6 +30,7 @@
   "files": [
     "dist"
   ],
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

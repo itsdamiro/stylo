@@ -6,6 +6,14 @@ Notable changes to Stylo. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **`package.json` declares its types at the top level (`types`),** as well as in the `exports` map. Tools that read only the top-level field, such as TypeScript with the older `"moduleResolution": "node"` and some package directories, reported the package as untyped.
+
+### Changed
+
+- **Added the npm keywords `markdown-editor`, `react-markdown-editor` and `md-editor`,** so the package turns up in searches for what it is.
+
 ## [0.25.0] - 2026-10-17
 
 ### Added
