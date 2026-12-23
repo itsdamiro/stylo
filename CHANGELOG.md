@@ -6,6 +6,8 @@ Notable changes to Stylo. The format follows
 
 ## [Unreleased]
 
+## [0.25.1] - 2026-12-24
+
 ### Fixed
 
 - **`package.json` declares its types at the top level (`types`),** as well as in the `exports` map. Tools that read only the top-level field, such as TypeScript with the older `"moduleResolution": "node"` and some package directories, reported the package as untyped.
@@ -905,6 +907,7 @@ consumable from git. Never tagged and never published to npm; 0.2.0 was the firs
 - `inPlace` config is read once at mount; changing it needs a remount. (Now
   documented as an intentional contract — see `[Unreleased]`.)
 
+[0.25.1]: https://github.com/itsdamiro/stylo/releases/tag/v0.25.1
 [0.25.0]: https://github.com/itsdamiro/stylo/releases/tag/v0.25.0
 [0.24.0]: https://github.com/itsdamiro/stylo/releases/tag/v0.24.0
 [0.23.2]: https://github.com/itsdamiro/stylo/releases/tag/v0.23.2
