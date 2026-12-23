@@ -93,3 +93,11 @@ The render pipeline (`react-markdown` + `remark-*` + `rehype-katex` + `katex`) a
 
 - Rejected as premature: it is a public-API decision (it changes what `mode="preview"` means and how `split` composes), and lazy-loading already solves the shipped-bundle problem. The remaining benefit is a smaller `node_modules` for source-only consumers — dev-machine disk, not shipped weight — at the cost of an explicit install step and a subpath import.
 - To be revisited when the v1 public API surface is designed. Making `katex` an optional peer dependency does not work in isolation: `remark-math` hard-depends on `katex` transitively, so any real split has to move the whole render stack.
+
+## Amendment (2026-12-24): the libraries leave the bundle, and the stylesheet match holds
+
+[ADR-018](./018-preview-libraries-external.md) makes `katex`, `react-markdown`, `rehype-katex`, the `remark-*` plugins and `unist-util-visit` external in the build. They stay regular `dependencies`, as decision 2 says.
+
+- **The match guarantee (decision 4).** `@damiro/stylo/katex.css` was said to guarantee a stylesheet that fits the engine. While `dist/` carried its own KaTeX, that held only if the host resolved the version Stylo was built with: a host that overrode `katex` got the new stylesheet and kept the old engine. From the release that carries this change, both come from the `katex` Stylo resolves, and `npm run check:package` fails if an override reaches only one.
+- **`katex/dist/katex.min.css` as the import (decision 4, second option)** is right only when the host's own `katex` is the version Stylo resolves. The re-export is the documented import.
+- **Bundle placement.** `Preview` and the in-place canvas are still lazy chunks, but the libraries are no longer inside them or in chunks of Stylo's own; the host's bundler splits them. `mode="source"` still loads no KaTeX, checked in Chromium on a packed build.

@@ -78,10 +78,41 @@ The [Auto-save guide](autosave.md) has a `useAutosave` hook that debounces `onCh
 
 ```tsx
 import "@damiro/stylo/styles.css" // required — structural CSS
-import "@damiro/stylo/katex.css" // only if you use math; or import "katex/dist/katex.min.css"
+import "@damiro/stylo/katex.css" // only if you use math
 ```
 
-`@damiro/stylo/katex.css` is a re-export of KaTeX's own stylesheet plus its fonts. Import it **or** `katex/dist/katex.min.css`, not both. If your app already loads KaTeX CSS, skip it here entirely.
+`@damiro/stylo/katex.css` re-exports the stylesheet, with its fonts, of the KaTeX copy Stylo resolves, so it follows the engine when you update or override `katex`. Import it once and leave out `katex/dist/katex.min.css`. That file is right only when your app's `katex` is the same version as Stylo's (`npm ls katex` shows both): KaTeX 0.18.0 renamed its CSS classes, and a stylesheet from the other side of that change draws sub- and superscripts at the wrong size.
+
+## KaTeX and the Markdown libraries
+
+`katex`, `react-markdown`, `rehype-katex`, the `remark-*` plugins and `unist-util-visit` are regular dependencies. They install with Stylo, and your bundler takes them from `node_modules`; `dist/` has no copy of its own. An app that already uses them at compatible versions ships them once. See [ADR-018](../../decisions/018-preview-libraries-external.md).
+
+### Overriding `katex`
+
+`katex@0.16.47`, the version a default install gets, has a low-severity advisory, [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7), fixed in 0.18.2. `rehype-katex` and `micromark-extension-math` (under `remark-math`) still ask for `^0.16.0`, so no ordinary update reaches the fix. To take it now, override `katex` in your app and keep `@damiro/stylo/katex.css` as the stylesheet. **On 0.25.1 and earlier the same override breaks math layout and leaves the old engine running**, although `npm audit` stops reporting it.
+
+npm, in the app's `package.json` (if the app also depends on `katex` directly, write `"$katex"` as the value so that it follows that entry):
+
+```json
+{ "overrides": { "katex": "0.19.1" } }
+```
+
+pnpm, in `pnpm-workspace.yaml` (pnpm 12 ignores the older `pnpm.overrides` field in `package.json`):
+
+```yaml
+overrides:
+  katex: 0.19.1
+```
+
+Yarn, in the app's `package.json`:
+
+```json
+{ "resolutions": { "katex": "0.19.1" } }
+```
+
+`katex@0.19.1` depends on a command-line parser that asks for Node 22.12 or later. Nothing in the browser uses it. npm and pnpm install it on an older Node anyway, but Yarn 1 stops with an engine error; `0.18.2` has the fix without that requirement.
+
+If your app depends on a newer `katex` and sets no override, the build carries your copy plus the 0.16 copies nested under Stylo and `rehype-katex`. The override brings that down to one.
 
 ## Peer dependencies — one copy each
 

@@ -13,7 +13,7 @@ tags: [type/decision, status/accepted, project/stylo, topic/architecture]
 
 > **Summary.** `dist/` stops carrying its own copy of KaTeX, `react-markdown` and the remark/rehype libraries; they stay regular dependencies and the host's bundler takes them from `node_modules`. Hosts already install them, and a host that overrides `katex` today gets a clean audit while Stylo still runs the old engine under a stylesheet that no longer fits it. It costs a little more JavaScript for a host with no Markdown libraries of its own, and it does not clear the KaTeX advisory by itself.
 
-Accepted by the owner on 2026-12-24 as written: the libraries go external, stay in `dependencies`, and the KaTeX fix comes from upstream. Not built yet.
+Accepted by the owner on 2026-12-24 as written: the libraries go external, stay in `dependencies`, and the KaTeX fix comes from upstream. Built the same day; the amendment at the end has what the build added.
 
 ## Context
 
@@ -107,3 +107,21 @@ KaTeX 0.19.1 works with Stylo's code as it is. In D's copy the typecheck, all 61
 - **Make only `katex` external and keep bundling the Markdown libraries.** The bundled `rehype-katex` would import the same external `katex`, so overrides would work. The other libraries would still be installed and unused, and still duplicated. Becomes right if a remark release breaks hosts and Stylo needs to hold those versions. Not measured.
 - **Fork the math parser and `rehype-katex` into `src/`.** About 740 lines to own, before counting `mdast-util-math`, to remove a low advisory. Becomes right if upstream is abandoned.
 - **Replace KaTeX with Temml and MathML.** It would end the stylesheet problem as well. ADR-003 already sets when to revisit it.
+
+## Amendment (2026-12-24): what the build found
+
+- **pnpm and Yarn overrides, tested on the packed build** with `katex` at 0.19.1. In each case below, engine and stylesheet in the built app were both 0.19.1.
+
+  | Manager                         | Where the override goes                                                     |
+  | ------------------------------- | --------------------------------------------------------------------------- |
+  | npm 11.8                        | `overrides` in `package.json`                                               |
+  | pnpm 10.34                      | `overrides` in `pnpm-workspace.yaml`, or `pnpm.overrides` in `package.json` |
+  | pnpm 12.30                      | `overrides` in `pnpm-workspace.yaml` only                                   |
+  | Yarn 1.22                       | `resolutions` in `package.json`                                             |
+  | Yarn 4 (PnP and `node-modules`) | `resolutions` in `package.json`                                             |
+
+  pnpm 12 ignores `pnpm.overrides` with a warning, and the app stays on 0.16.47. The integration guide gives the `pnpm-workspace.yaml` form.
+
+- **`katex@0.19.1` asks for Node 22.12 or later,** through `commander@15`, which only its command-line tool uses. On Node 20 npm and pnpm installed it anyway; Yarn 1 refused until told to ignore engines. `katex@0.18.2`, the first fixed release, still uses `commander@8`: it installed with Yarn 1 on Node 20 and drew the same math. The guide names it for that case.
+- **0.25.1 is affected like 0.25.0.** It was released the same day and still bundles KaTeX, so the release note says "0.25.1 and earlier".
+- **The override run in `check:package`,** against the old bundled configuration, fails with engine 0.16.47 and stylesheet 0.19.1.

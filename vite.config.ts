@@ -73,7 +73,10 @@ export default defineConfig(({ command }) => ({
       // CodeMirror and Lezer are peer dependencies (ADR-008) — the host
       // installs one copy and Stylo shares it, so a single `@codemirror/state`
       // instance backs both. Keeping them out of the bundle is what makes that
-      // real; `react` is external for the same reason.
+      // real; `react` is external for the same reason. KaTeX and the Markdown
+      // libraries stay in `dependencies`, but the host's bundler takes them from
+      // `node_modules`, so the engine that runs is the copy `katex.css` and a
+      // host's `overrides` resolve to (ADR-018).
       external: [
         "react",
         "react-dom",
@@ -82,17 +85,14 @@ export default defineConfig(({ command }) => ({
         /^@codemirror\//,
         /^@lezer\//,
         /^@dnd-kit\//,
+        "katex",
+        "react-markdown",
+        "rehype-katex",
+        /^remark-/,
+        "unist-util-visit",
       ],
       output: {
         assetFileNames: "styles.css",
-        // Name the vendor chunks honestly. Without this, Rollup names a shared
-        // chunk after an arbitrary module inside it (the remark pipeline landed
-        // on `callout`). Only the preview-side libraries are bundled now.
-        manualChunks(id) {
-          if (!id.includes("node_modules")) return
-          if (/[\\/]katex[\\/]/.test(id)) return "katex"
-          return "markdown"
-        },
       },
     },
   },

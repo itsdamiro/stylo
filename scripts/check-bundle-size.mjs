@@ -22,8 +22,6 @@ const BUDGETS = {
   // (0.20.0) took it over 24,000, and host cell widgets (0.21.0) add ~570 B; the Markdown image
   // widget and its portal (ADR-014) add ~480 B
   Preview: 4_000, // preview glue
-  katex: 95_000, // math rendering
-  markdown: 70_000, // remark / rehype / react-markdown — preview only
   useCodeMirror: 13_000, // editor glue shared by every CodeMirror surface
   icons: 3_000, // toolbar glyphs, labels, and item config — shared by the bar and the customizer
   "toolbar-settings": 5_000, // the opt-in <StyloToolbarSettings /> entry (@damiro/stylo/toolbar-settings)
@@ -35,9 +33,9 @@ const BUDGETS = {
   frontmatter: 2_000, // frontmatterRange / splitFrontmatter — shared by the entry, in-place, and preview
 }
 
-// CodeMirror and Lezer are peer dependencies (ADR-008) — externalised from the
-// bundle, so there is no CM chunk to budget here. A regression to that shows up
-// as a new unbudgeted chunk, which this script already fails on.
+// CodeMirror and Lezer (ADR-008), KaTeX and the remark/rehype libraries (ADR-018)
+// are external, so there is no chunk of theirs to budget here. Bundling one again
+// shows up as a new unbudgeted chunk, which this script already fails on.
 
 const files = (await readdir(dist)).filter((f) => f.endsWith(".js"))
 const rows = []
