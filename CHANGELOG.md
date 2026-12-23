@@ -4,6 +4,12 @@ Notable changes to Stylo. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
 [Semantic Versioning](https://semver.org/) from 1.0.0 onward.
 
+## [Unreleased]
+
+### Changed
+
+- **`engines` now asks for Node 20.19 or later, up from 18.** Stylo's own code did not change: `entities` 9, which a fresh install gets through `rehype-katex` and `parse5`, already asks for it, so the old floor promised a version the dependencies no longer support. It applies to installing and building; nothing changes in the browser.
+
 ## [0.26.0] - 2026-12-24
 
 ### Changed
