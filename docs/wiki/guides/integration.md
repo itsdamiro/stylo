@@ -89,7 +89,7 @@ import "@damiro/stylo/katex.css" // only if you use math
 
 ### Overriding `katex`
 
-`katex@0.16.47`, the version a default install gets, has a low-severity advisory, [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7), fixed in 0.18.2. `rehype-katex` and `micromark-extension-math` (under `remark-math`) still ask for `^0.16.0`, so no ordinary update reaches the fix. To take it now, override `katex` in your app and keep `@damiro/stylo/katex.css` as the stylesheet. **On 0.25.1 and earlier the same override breaks math layout and leaves the old engine running**, although `npm audit` stops reporting it.
+`katex@0.16.47`, the version a default install gets, has a low-severity advisory, [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7), fixed in 0.18.2: code on the page that has polluted `Object.prototype.trust` can switch on KaTeX's `trust` option, which lets `\href` and similar commands through. In releases after 0.26.0 Stylo passes `trust: false` at every KaTeX call, so its own math is not affected. `npm audit` goes by the installed version and still reports it. `rehype-katex` and `micromark-extension-math` (under `remark-math`) still ask for `^0.16.0`, so no ordinary update reaches the fix. To clear the report, or to take the fix for other code in your app that calls KaTeX, override `katex` in your app and keep `@damiro/stylo/katex.css` as the stylesheet. **On 0.25.1 and earlier the same override breaks math layout and leaves the old engine running**, although `npm audit` stops reporting it.
 
 npm, in the app's `package.json` (if the app also depends on `katex` directly, write `"$katex"` as the value so that it follows that entry):
 

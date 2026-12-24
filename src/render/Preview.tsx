@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react"
-import Markdown from "react-markdown"
+import Markdown, { type Options } from "react-markdown"
 import rehypeKatex from "rehype-katex"
 import remarkBreaks from "remark-breaks"
 import remarkFrontmatter from "remark-frontmatter"
@@ -21,7 +21,9 @@ import { remarkEmbed } from "./remark-embed"
 import { remarkImage } from "./remark-image"
 import { remarkWikilink } from "./remark-wikilink"
 
-const REHYPE_PLUGINS = [rehypeKatex]
+// `trust` is named, not left to KaTeX's default, at every KaTeX call: a missing
+// option is read from a polluted `Object.prototype` (ADR-018, amendment).
+const REHYPE_PLUGINS: Options["rehypePlugins"] = [[rehypeKatex, { trust: false }]]
 
 export interface PreviewProps {
   value: string
