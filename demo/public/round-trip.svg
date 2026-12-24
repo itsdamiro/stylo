@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="150" viewBox="0 0 560 150" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15">
+  <rect width="560" height="150" rx="10" fill="#f4f4f5" />
+  <g fill="#ffffff" stroke="#a1a1aa" stroke-width="1.5">
+    <rect x="30" y="45" width="130" height="60" rx="8" />
+    <rect x="400" y="45" width="130" height="60" rx="8" />
+  </g>
+  <rect x="215" y="45" width="130" height="60" rx="8" fill="#18181b" />
+  <g fill="none" stroke="#52525b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M170 75h35m-8-7 8 7-8 7" />
+    <path d="M355 75h35m-8-7 8 7-8 7" />
+  </g>
+  <g text-anchor="middle" fill="#18181b">
+    <text x="95" y="80">notes.md</text>
+    <text x="465" y="80">notes.md</text>
+    <text x="280" y="80" fill="#fafafa">Stylo</text>
+  </g>
+</svg>

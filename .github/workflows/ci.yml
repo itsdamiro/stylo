@@ -22,6 +22,7 @@ jobs:
       - run: npm run test
       - run: npm run build
       - run: npm run check:size
+      - run: npm run build:demo
 
   # The Markdown gates of scripts/gates.conf, over what a clone holds. Not the whole list: the jobs here already run
   # the npm gates, and CLAUDE.md and docs/HANDOFF.md (named in the md-wrap gate) are local-only, so a clone lacks them.

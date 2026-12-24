@@ -13,7 +13,8 @@ npx playwright install chromium   # once
 npm run test:browser
 ```
 
-`npm run test:browser` starts the Vite dev server on port 5199 itself (reusing
+`npm run test:browser` also builds the demo page and serves it on port 5198,
+for `demo.spec.ts`. For everything else it starts the Vite dev server on port 5199 itself (reusing
 one already running outside CI) and drives
 [`playground/fixture.html`](../../playground/fixture.html) — a bare mount of
 `<Stylo>` whose config comes entirely from URL query params, so a spec is
@@ -34,6 +35,7 @@ Useful flags: `--ui` (watch mode), `--headed`, `--debug`, `-g "<name>"`.
 | `wikilink-complete.spec.ts` | `wikiLinkSource` popup opens inside `[[`, accept inserts a closed link, absent without the prop                                                                                                             |
 | `image.spec.ts`             | `imageSource`: the canvas draws a lone image, the host's size suffix applies, the caret reveals the source (by click and by the arrow keys), `preview` and `split` match                                    |
 | `embed.spec.ts`             | `embedSource`: a lone `![[ref]]` renders in the canvas, the caret reveals the source (by click and by ArrowUp / ArrowDown, also when the embed touches its neighbours), an inline embed flows with the text |
+| `demo.spec.ts`              | the built demo page (`demo/`), not the fixture: every mode opens with no error or outside request, typing, link suggestions, links and tasks in preview, the copy button, a phone-size viewport             |
 
 `_fixture.ts` is the shared helper (not a spec — `testMatch` is `*.spec.ts`).
 
