@@ -17,7 +17,7 @@ Practical notes for dropping `<Stylo>` into an app: the module format and setup 
 - **A bundler, or a native-ESM runtime.** Stylo ships **ES modules only** — there is no CommonJS (`require`) build and no `main` entry. Any current bundler (Vite, Next.js, Rspack, webpack 5, Parcel) handles it; a project that still `require()`s its dependencies does not.
 - **React 18 or 19**, as peer dependencies — `react` and `react-dom`. Stylo shares the host's copy (see [Peer dependencies](#peer-dependencies--one-copy-each)).
 - **CodeMirror 6 and Lezer**, as peer dependencies — the package list is in that same section.
-- **Node 18+** for the build tooling; nothing Stylo needs at runtime in the browser.
+- **Node 20.19 or later** for installing and building; nothing Stylo needs at runtime in the browser. The floor comes from `entities`, which `rehype-katex` brings in through `parse5`. On an older Node, npm warns and Yarn 1 stops with an engine error.
 
 Two stylesheet imports, once, anywhere in your app entry:
 
