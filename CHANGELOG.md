@@ -10,6 +10,10 @@ Notable changes to Stylo. The format follows
 
 - **`engines` now asks for Node 20.19 or later, up from 18.** Stylo's own code did not change: `entities` 9, which a fresh install gets through `rehype-katex` and `parse5`, already asks for it, so the old floor promised a version the dependencies no longer support. It applies to installing and building; nothing changes in the browser.
 
+### Fixed
+
+- **Stylo now passes `trust: false` to KaTeX itself, in `preview`, on the canvas and in table cells.** With `trust` left out, other code on the page that had polluted `Object.prototype.trust` could switch it on and make `\href` in a formula a live link; that is [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7) (low severity). Math renders as before. `npm audit` keeps listing the advisory, because it goes by the installed `katex` version.
+
 ## [0.26.0] - 2026-12-24
 
 ### Changed

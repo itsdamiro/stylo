@@ -44,7 +44,7 @@ const RULES: Rule[] = [
     re: new RegExp(INLINE_MATH.source),
     build: (m) => {
       const span = el("span", "cm-inplace-math")
-      katex.render(m[1]!, span as HTMLElement, { throwOnError: false })
+      katex.render(m[1]!, span as HTMLElement, { throwOnError: false, trust: false })
       return span
     },
   },

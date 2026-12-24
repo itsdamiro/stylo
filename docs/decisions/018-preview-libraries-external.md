@@ -125,3 +125,11 @@ KaTeX 0.19.1 works with Stylo's code as it is. In D's copy the typecheck, all 61
 - **`katex@0.19.1` asks for Node 22.12 or later,** through `commander@15`, which only its command-line tool uses. On Node 20 npm and pnpm installed it anyway; Yarn 1 refused until told to ignore engines. `katex@0.18.2`, the first fixed release, still uses `commander@8`: it installed with Yarn 1 on Node 20 and drew the same math. The guide names it for that case.
 - **0.25.1 is affected like 0.25.0.** It was released the same day and still bundles KaTeX, so the release note says "0.25.1 and earlier".
 - **The override run in `check:package`,** against the old bundled configuration, fails with engine 0.16.47 and stylesheet 0.19.1.
+
+## Amendment (2026-12-24): Stylo passes `trust: false` itself
+
+Approved by the owner on 2026-12-24.
+
+- **What is passed.** Every KaTeX call in Stylo names `trust: false`: the `rehype-katex` options in `src/render/Preview.tsx`, the canvas widget in `src/inplace/math.ts`, and math in a table cell in `src/inplace/inline-md.ts`. It is KaTeX's own default, so math renders as before. A new KaTeX call has to pass it too.
+- **Why.** The advisory needs `trust` to be missing from the options: only then does KaTeX read a polluted `Object.prototype.trust`. Tested on 0.16.47 with that property set to `true`: `\href`, `\url`, `\includegraphics` and the `\html*` commands all took effect with `trust` left out, and none did with `trust: false`. This changes the Context above, which says that Stylo relies on the default.
+- **What it does not do.** `npm audit` goes by the installed version, so it keeps listing the advisory until upstream releases and decision 6 is carried out. KaTeX 0.16 still reads its other options, such as `macros`, from a polluted prototype; what they expand to is still held to `trust: false`.

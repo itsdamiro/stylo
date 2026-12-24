@@ -53,7 +53,7 @@ class MathWidget extends WidgetType {
     const el = document.createElement(this.block ? "div" : "span")
     el.className = this.block ? "cm-inplace-math cm-inplace-math-block" : "cm-inplace-math"
     try {
-      katex.render(this.src, el, { displayMode: this.block, throwOnError: false })
+      katex.render(this.src, el, { displayMode: this.block, throwOnError: false, trust: false })
     } catch {
       el.textContent = this.block ? `$$${this.src}$$` : `$${this.src}$`
     }
