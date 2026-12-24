@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- resizes-content: on Android the page shrinks with the on-screen keyboard instead of hiding behind it. -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+    />
+    <title>Stylo: a Markdown editor for React</title>
+    <meta
+      name="description"
+      content="Try Stylo in the browser: a plain-text Markdown editor for React that renders headings, tables and LaTeX math while you type."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318181b'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='%23fafafa'%3ES%3C/text%3E%3C/svg%3E"
+    />
+    <!-- Every link to another page opens a new tab: nothing is saved, so leaving the page would lose the visitor's edits. -->
+    <base target="_blank" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      Stylo is an editor, so this page needs JavaScript. The documentation is on
+      <a href="https://github.com/itsdamiro/stylo">GitHub</a>.
+    </noscript>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

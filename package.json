@@ -57,6 +57,7 @@
     "test:watch": "vitest",
     "test:browser": "playwright test",
     "build": "vite build && tsc -p tsconfig.build.json && cp katex.css dist/katex.css",
+    "build:demo": "vite build --config demo/vite.config.ts",
     "prepare": "npm run build",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
