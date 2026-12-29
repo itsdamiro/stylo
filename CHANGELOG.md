@@ -16,6 +16,8 @@ Notable changes to Stylo. The format follows
 
 ### Fixed
 
+- **The first click on a `[[wikilink]]` on the in-place canvas now always calls `onWikiLinkClick`.** Before, the click was lost when showing the line's `[[ ]]` moved the link from under the pointer, and always in a table cell. The caret still goes to the clicked place.
+- **Selecting a wikilink's text no longer opens it.** On the canvas a Shift-click no longer calls `onWikiLinkClick`, and a double click calls it once, not twice.
 - **Stylo now passes `trust: false` to KaTeX itself, in `preview`, on the canvas and in table cells.** With `trust` left out, other code on the page that had polluted `Object.prototype.trust` could switch it on and make `\href` in a formula a live link; that is [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7) (low severity). Math renders as before. `npm audit` keeps listing the advisory, because it goes by the installed `katex` version.
 
 ## [0.26.0] - 2026-12-24

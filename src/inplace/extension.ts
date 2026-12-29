@@ -43,9 +43,10 @@ import { cellMarksPlugin } from "./table-marks-plugin"
 import { tableField } from "./tables"
 import { inPlaceTheme } from "./theme"
 import { inPlaceWidgetLineKeys } from "./widget-line-keys"
+import { wikiLinkClick } from "./wikilink-click"
 
 export interface InPlaceOptions {
-  /** Fired when a collapsed `[[wikilink]]` is clicked in the canvas. */
+  /** Fired when a rendered `[[wikilink]]` is clicked in the canvas. */
   onWikiLinkClick?: (target: string) => void
   /** Fired by the link editor's "Open link" action with the link's href. */
   onLinkClick?: (href: string) => void
@@ -81,8 +82,8 @@ const REVEAL_WIDGET =
 
 /**
  * The complete in-place canvas layer: decoration plugin, display theme, a
- * reveal-on-click fallback for rendered widgets, and a delegated click handler
- * for wikilinks.
+ * reveal-on-click fallback for rendered widgets, and the wikilink click
+ * (`wikilink-click.ts`).
  *
  * The theme is raised with `Prec.high` so its `.cm-content` font rule overrides
  * the base editor theme (which sets the source surface to monospace) for
@@ -125,6 +126,7 @@ export function inPlaceExtension(opts: InPlaceOptions = {}): Extension {
     contextMenuLayer,
     selectionBar,
     linkClickEditor,
+    opts.onWikiLinkClick ? wikiLinkClick(opts.onWikiLinkClick) : [],
     linkHoverTooltip,
     mathClickEditor,
     mathHoverTooltip,
@@ -158,13 +160,6 @@ export function inPlaceExtension(opts: InPlaceOptions = {}): Extension {
         view.focus()
         view.dispatch({ selection: { anchor: pos } })
         return true
-      },
-      click(event) {
-        if (!opts.onWikiLinkClick) return false
-        const el = (event.target as HTMLElement | null)?.closest("[data-stylo-wikilink]")
-        if (!el) return false
-        opts.onWikiLinkClick(el.getAttribute("data-stylo-wikilink") ?? "")
-        return false
       },
     }),
   ]

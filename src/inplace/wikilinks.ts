@@ -7,7 +7,7 @@ import { inCodeContext, type Tree } from "./scan"
 /**
  * Regex pass for `[[wikilinks]]` — the CodeMirror grammar has no node for them.
  * Collapses each match to its label and tags it with `data-stylo-wikilink`
- * (the delegated click handler in `inPlaceExtension` reads that attribute).
+ * (`wikilink-click.ts` reads that attribute).
  */
 export function scanWikilinks(
   view: EditorView,

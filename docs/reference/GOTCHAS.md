@@ -21,6 +21,12 @@ The durable half of the handoff: traps that have already cost time, and the exac
 - **Cause:** tokens are introduced against the in-place canvas first, and nothing forces the other surfaces to be decided.
 - **Do this:** record `preview`'s reach in the same change, wired in or with the reason it is not (the surface-parity rule, ADR-002 §3 amendment of 2026-09-13).
 
+### A click handler on the canvas that works in tests and not for a user
+
+- **Symptom:** a handler for `click` on something the canvas draws passes its unit test, and a real click does nothing, or works only the second time.
+- **Cause:** the press moves the caret, which redraws the line or the table cell. The pressed element has moved or is gone by the release, so the browser sends its `click` elsewhere or not at all. A test that dispatches `click` on its own skips the press.
+- **Do this:** remember the target on `mousedown` and act on `mouseup` (`src/inplace/wikilink-click.ts`), or keep the press from moving the caret (`table-static-paint.ts`). Test with a real press in `test/browser/`, also near the edge of the element.
+
 ### A broken package that every test still passes
 
 - **Symptom:** a consumer cannot install or type-check Stylo, although `npm run test` and `npm run build` pass.

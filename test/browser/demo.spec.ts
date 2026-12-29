@@ -61,6 +61,18 @@ test("a wikilink in preview jumps to its heading", async ({ page }) => {
   await expect(heading).toBeInViewport()
 })
 
+test("a wikilink on the canvas jumps to its heading on the first click", async ({ page }) => {
+  await open(page)
+  const link = page.locator('[data-stylo-wikilink="Code"]')
+  await page.locator(".cm-scroller").hover()
+  await expect(async () => {
+    await page.mouse.wheel(0, 200) // the canvas draws only the lines near the screen
+    await expect(link).toBeInViewport({ timeout: 100 })
+  }).toPass()
+  await link.click()
+  await expect(page.locator(".cm-content .cm-line", { hasText: /^## Code$/ })).toBeInViewport()
+})
+
 test("a footnote link stays on the page, with the visitor's text", async ({ page, context }) => {
   await open(page)
   await mode(page, "Source")
