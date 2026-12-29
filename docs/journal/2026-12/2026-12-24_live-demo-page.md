@@ -29,3 +29,11 @@ With `reveal: "caret"`, the default, the first click on a `[[wikilink]]` on the 
 ## Left open
 
 Publishing the page and linking to it are the next two steps in the record. Real phones and Safari have not been tried.
+
+## 2026-12-29: the publish workflow
+
+`.github/workflows/demo.yml` builds the page and publishes it to GitHub Pages when a version tag is pushed, or when it is run by hand. The build and the deployment are separate jobs: only the second holds the permission to publish, and it installs no packages.
+
+- **No tag up to `v0.26.0` holds the page or the workflow,** so the first publication is either a manual run from `main` or the next release.
+- **A release pushes its tag before `npm publish`,** so the page is ahead of npm until that publish succeeds.
+- **GitHub Pages has to be set to "GitHub Actions" first,** and its `github-pages` environment has to allow `v*` tags. GitHub's documentation does not say what a new environment allows, so that is checked when it is set up.

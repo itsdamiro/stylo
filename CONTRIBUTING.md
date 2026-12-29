@@ -26,7 +26,7 @@ Stylo is a plain-text-first Markdown editor for React with first-class LaTeX (Ka
 - `npm run check:lines` fails a `.ts` or `.tsx` file in `src/` over 200 lines, except the files in its allowlist (the top of `scripts/check-line-count.mjs`), each held at the length it had when the gate was added. The list only shrinks: a listed file that grows fails, and so does one that falls to 200 or fewer until its entry is deleted. The answer to a failure is to split the file, never to raise an entry. See [ADR-016](./docs/decisions/016-line-count-gate.md).
 - `npm run check:package` packs the tarball, installs it into a throwaway consumer, and runs `tsc` + `vite build` against it — so a broken `exports` map, a missing `.d.ts`, an accidental hard dependency, or a React-19-only type in the shipped types fails locally instead of in a downstream project. A second consumer overrides `katex` and must end up with that version in both the engine and the stylesheet ([ADR-018](./docs/decisions/018-preview-libraries-external.md)). The consumer fixture lives in `scripts/consumer/`. Run it after any change to `package.json` `exports`, the build config, or the public type surface.
 - `npm run test:browser` (Playwright, in `test/browser/`) covers the in-place canvas in a real Chromium — marker reveal, popup positioning, the sticky toolbar, KaTeX. It needs the browser once (`npx playwright install chromium`); CI runs it in its own job. Touch it when a change affects layout or pointer / caret interaction that jsdom can't exercise.
-- The live demo page is `demo/`, a static site built from `src/` with its own Vite config ([ADR-019](./docs/decisions/019-live-demo-page.md)). An API change that breaks it fails the typecheck, `npm run build:demo` or `test/browser/demo.spec.ts`, which drives the built page. To work on it: `npm run dev -- --config demo/vite.config.ts`, then open `/stylo/`.
+- The live demo page is `demo/`, a static site built from `src/` with its own Vite config ([ADR-019](./docs/decisions/019-live-demo-page.md)). An API change that breaks it fails the typecheck, `npm run build:demo` or `test/browser/demo.spec.ts`, which drives the built page. To work on it: `npm run dev -- --config demo/vite.config.ts`, then open `/stylo/`. A version tag publishes it to GitHub Pages (`.github/workflows/demo.yml`).
 - If something fails or stalls, find the root cause rather than working around it.
 
 ---
@@ -128,8 +128,8 @@ Vite in library mode; TypeScript emits the declarations.
 
 Pre-1.0, so every release may carry breaking changes; bump the **minor** for features and breaks, the **patch** for fixes only.
 
-1. `npm run format:check && npm run check:theme && npm run typecheck && npm run test && npm run build && npm run check:size && npm run check:package`.
+1. `npm run format:check && npm run check:theme && npm run typecheck && npm run test && npm run test:browser && npm run build && npm run check:size && npm run check:package`. The browser tests are what checks the demo page: the tag publishes it without waiting for CI.
 2. Give the pending `CHANGELOG.md` section a `## [x.y.z] - YYYY-MM-DD` heading and add the release link at the bottom.
 3. Bump `version` in `package.json`.
-4. Commit as `chore: release x.y.z`, then `git tag vx.y.z` and push the tag.
+4. Commit as `chore: release x.y.z`, then `git tag vx.y.z` and push the tag. The tag also publishes the demo page, so push one tag at a time, the newest last: two pushed together can finish in either order. To publish the page again without a release, run the "Demo page" workflow by hand and pick the latest version tag, not `main`, which can hold work that is not on npm yet.
 5. `npm publish` (the `prepare` script builds `dist/` first). Until the first publish, consumers install from git and `prepare` builds on their machine.
