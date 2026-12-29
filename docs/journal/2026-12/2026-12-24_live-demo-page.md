@@ -37,3 +37,9 @@ Publishing the page and linking to it are the next two steps in the record. Real
 - **No tag up to `v0.26.0` holds the page or the workflow,** so the first publication is either a manual run from `main` or the next release.
 - **A release pushes its tag before `npm publish`,** so the page is ahead of npm until that publish succeeds.
 - **GitHub Pages has to be set to "GitHub Actions" first,** and its `github-pages` environment has to allow `v*` tags. GitHub's documentation does not say what a new environment allows, so that is checked when it is set up.
+
+## 2026-12-30: live, and linked
+
+The page is at [itsdamiro.github.io/stylo](https://itsdamiro.github.io/stylo/), first published by a manual run from `main`. The tests in `test/browser/demo.spec.ts` passed against that address in Chromium. The README and `homepage` in `package.json` link to it; npm shows both with the next release.
+
+A new `github-pages` environment allows only the default branch, which answers the question left open above. A rule for `v*` tags was added to it, so the next release publishes the page; no tag has done so yet.
