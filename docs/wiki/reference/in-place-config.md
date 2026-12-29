@@ -195,6 +195,12 @@ A blockquote whose first line is `> [!type]` (optionally `> [!type] Title`, or a
 
 Style hooks: `.cm-inplace-callout` / `.cm-inplace-callout-<bucket>` / `.cm-inplace-callout-head` on the canvas, `.stylo-callout` / `.stylo-callout-<bucket>` in preview. Each bucket sets `--stylo-callout-accent` from `--stylo-callout-<bucket>` (`#3b82f6` / `#22c55e` / `#f59e0b` / `#ef4444` / `#a855f7` by default) — override either level to reskin.
 
+## Clicking a wikilink
+
+A click on a rendered `[[wikilink]]`, on a line or in a table cell, calls `onWikiLinkClick` with its target. The click also puts the caret there, as a click on any text does, so under `reveal: "caret"` the line shows its source and a table cell opens for editing. Selecting is not opening: a drag that starts on the link, a Shift-click and the second click of a double click do not call it, and neither does a right-click.
+
+The call comes on the release of the press, not from the browser's `click` event. The press redraws the line or the cell, which moves or removes the link, and a browser sends `click` only to an element that both the press and the release touched (`src/inplace/wikilink-click.ts`).
+
 ## Link & wikilink hover
 
 Hovering a link or `[[wikilink]]` in the canvas shows a small bubble with its destination — the raw `(url)` or the `[[target]]`. Under `reveal: "never"` that destination is otherwise never on screen, so this is the way to read it without turning the link into an edit. Gated by `decorations.links` / `decorations.wikilinks`; styled through `.cm-inplace-href-tip`.

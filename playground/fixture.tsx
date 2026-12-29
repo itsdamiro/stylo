@@ -27,7 +27,8 @@ import "katex/dist/katex.min.css"
  *   ?sticky=top|bottom                    (default none)
  *   ?toolbar=0                            (default on)
  *   ?theme=dark                           (default light)
- *   ?doc=basic|math|code|rule|table|long|embed|embedtight|image|imagefull|imageedge|imagewide|imageinline|imageinlinewide (default basic)
+ *   ?doc=basic|math|code|rule|table|long|embed|embedtight|image|imagefull|imageedge|imagewide|imageinline|imageinlinewide|wikilinks (default basic)
+ *                                         (every onWikiLinkClick target is pushed to window.__wikiClicks)
  *   ?wikilinks=1                          (canned wikiLinkSource; default off)
  *   ?tags=1                               (canned tagSource; default off)
  *   ?embed=1                              (canned embedSource; default off)
@@ -148,6 +149,17 @@ const DOCS: Record<string, string> = {
     "| ------- | ---- | ----- |",
     "| source  | no   | no    |",
     "| in-place| yes  | paint |",
+  ].join("\n"),
+  wikilinks: [
+    "See [[Alpha]] and [[Beta|the second note]] here.",
+    "",
+    "A plain line.",
+    "",
+    "| Note | Text |",
+    "| ---- | ---- |",
+    "| [[Gamma]] | plain |",
+    "",
+    "The end.",
   ].join("\n"),
   long: [
     "# Long document",
@@ -377,6 +389,10 @@ function Fixture() {
         }}
         readOnly={params.get("readOnly") === "1"}
         toolbar={sticky || overflow ? { sticky: sticky ?? false, overflow } : toolbar}
+        onWikiLinkClick={(target) => {
+          const w = window as unknown as { __wikiClicks?: string[] }
+          w.__wikiClicks = [...(w.__wikiClicks ?? []), target]
+        }}
         wikiLinkSource={wikiLinkSource}
         tagSource={tagSource}
         embedSource={embedSource}

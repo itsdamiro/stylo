@@ -53,7 +53,7 @@ const RULES: Rule[] = [
     re: new RegExp(WIKILINK_PATTERN.source),
     build: (m) => {
       const span = el("span", "cm-inplace-wikilink", document.createTextNode(m[2] || m[1] || ""))
-      ;(span as HTMLElement).dataset.styloWikilink = m[1] ?? ""
+      ;(span as HTMLElement).dataset.styloWikilink = (m[1] ?? "").trim()
       return span
     },
   },

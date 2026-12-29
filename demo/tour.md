@@ -32,7 +32,7 @@ Click a cell and type. With a mouse, hover over the table for the row and column
 ## Links between notes
 
 > [!tip] Wikilinks
-> `[[Name]]` links to another note. What a click does is up to the app. In this demo's **Preview** it jumps to the heading with that name: [[Math]], or [[Code|the code block]]. Type `[[` and a letter to get suggestions.
+> `[[Name]]` links to another note. What a click does is up to the app. In this demo it jumps to the heading with that name: [[Math]], or [[Code|the code block]]. Type `[[` and a letter to get suggestions.
 
 ## Images
 
