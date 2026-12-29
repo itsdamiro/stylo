@@ -6,6 +6,10 @@ Notable changes to Stylo. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **A live demo page, [itsdamiro.github.io/stylo](https://itsdamiro.github.io/stylo/),** to try Stylo in the browser without installing it. It is the package's `homepage` now. Nothing in the package itself changes for it. See [ADR-019](./docs/decisions/019-live-demo-page.md).
+
 ### Changed
 
 - **`engines` now asks for Node 20.19 or later, up from 18.** Stylo's own code did not change: `entities` 9, which a fresh install gets through `rehype-katex` and `parse5`, already asks for it, so the old floor promised a version the dependencies no longer support. It applies to installing and building; nothing changes in the browser.

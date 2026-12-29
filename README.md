@@ -4,6 +4,8 @@
 
 Stylo is a zero-bloat Markdown editor component for React. Plain text stays canonical — there is no WYSIWYG document model — so notes round-trip losslessly with Obsidian and any other Markdown tool. CodeMirror 6 handles editing; `remark` / `rehype` + KaTeX handle rendering; `[[wikilinks]]` and `$…$` math are built in.
 
+**[Try it in your browser](https://itsdamiro.github.io/stylo/)**: nothing to install, and nothing you type is saved or sent.
+
 ![The Stylo in-place canvas: a formatting toolbar above a document where headings, emphasis, a callout, KaTeX math, a table, task checkboxes, and highlighted code all render inline while the focused heading shows its `#` marker.](./docs/assets/stylo-in-place.png)
 
 > **Status:** working library, pre-1.0. The in-place canvas, `source` / `preview` / `split` modes, the formatting toolbar, `[[wikilinks]]`, and KaTeX math all ship and are covered by an integration test suite (`npm run test`). The public API may still shift before 1.0.
