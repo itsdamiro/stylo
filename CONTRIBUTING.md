@@ -22,10 +22,11 @@ Stylo is a plain-text-first Markdown editor for React with first-class LaTeX (Ka
 
 - Touch only the lines and files necessary for the change at hand.
 - Discuss scope before large or architectural changes — open an issue or a draft ADR first.
-- Verify before opening a PR: `npm run format:check`, `npm run check:theme`, `npm run check:lines`, `npm run typecheck`, `npm run test`, `npm run build`, and `npm run check:size` must all pass. CI runs the same set, plus a React 18 and a TypeScript-6 job against the peer/consumer floor, `npm run check:package`, and the three Markdown checks (`scripts/md_wrap_check.py`, `scripts/adr_check.py`, `scripts/check_links.py`).
+- Verify before opening a PR: `npm run format:check`, `npm run check:theme`, `npm run check:lines`, `npm run typecheck`, `npm run test`, `npm run build`, `npm run build:demo`, and `npm run check:size` must all pass. CI runs the same set, plus a React 18 and a TypeScript-6 job against the peer/consumer floor, `npm run check:package`, and the three Markdown checks (`scripts/md_wrap_check.py`, `scripts/adr_check.py`, `scripts/check_links.py`).
 - `npm run check:lines` fails a `.ts` or `.tsx` file in `src/` over 200 lines, except the files in its allowlist (the top of `scripts/check-line-count.mjs`), each held at the length it had when the gate was added. The list only shrinks: a listed file that grows fails, and so does one that falls to 200 or fewer until its entry is deleted. The answer to a failure is to split the file, never to raise an entry. See [ADR-016](./docs/decisions/016-line-count-gate.md).
 - `npm run check:package` packs the tarball, installs it into a throwaway consumer, and runs `tsc` + `vite build` against it — so a broken `exports` map, a missing `.d.ts`, an accidental hard dependency, or a React-19-only type in the shipped types fails locally instead of in a downstream project. A second consumer overrides `katex` and must end up with that version in both the engine and the stylesheet ([ADR-018](./docs/decisions/018-preview-libraries-external.md)). The consumer fixture lives in `scripts/consumer/`. Run it after any change to `package.json` `exports`, the build config, or the public type surface.
 - `npm run test:browser` (Playwright, in `test/browser/`) covers the in-place canvas in a real Chromium — marker reveal, popup positioning, the sticky toolbar, KaTeX. It needs the browser once (`npx playwright install chromium`); CI runs it in its own job. Touch it when a change affects layout or pointer / caret interaction that jsdom can't exercise.
+- The live demo page is `demo/`, a static site built from `src/` with its own Vite config ([ADR-019](./docs/decisions/019-live-demo-page.md)). An API change that breaks it fails the typecheck, `npm run build:demo` or `test/browser/demo.spec.ts`, which drives the built page. To work on it: `npm run dev -- --config demo/vite.config.ts`, then open `/stylo/`.
 - If something fails or stalls, find the root cause rather than working around it.
 
 ---
@@ -119,6 +120,7 @@ Vite in library mode; TypeScript emits the declarations.
 | Run tests            | `npm run test`          |
 | Browser tests        | `npm run test:browser`  |
 | Build library bundle | `npm run build`         |
+| Build the demo page  | `npm run build:demo`    |
 | Bundle-size guard    | `npm run check:size`    |
 | Packaging smoke      | `npm run check:package` |
 
