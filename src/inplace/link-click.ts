@@ -10,12 +10,14 @@
  *   source on that line, so inline editing is the path there.
  * - External links only. A wikilink click is navigation (`onWikiLinkClick`);
  *   its target stays editable through hover + the right-click menu.
+ * - In a read-only document the click offers "Open link" alone, with no field.
  */
 
-import { ViewPlugin, type EditorView, type PluginValue } from "@codemirror/view"
+import { ViewPlugin, type EditorView, type PluginValue, type ViewUpdate } from "@codemirror/view"
 import { inPlaceConfigFacet, revealModeFacet } from "./config"
 import { createContextMenu, type ContextMenu } from "./context-menu"
-import { linkRow } from "./link-row"
+import { linkRow, openLinkRows } from "./link-row"
+import { hideOnReadOnly } from "./menu-open"
 
 class LinkClickEditor implements PluginValue {
   private menu: ContextMenu
@@ -40,10 +42,19 @@ class LinkClickEditor implements PluginValue {
         if (at == null) return
         pos = at
       }
+      if (view.state.readOnly) {
+        const rows = openLinkRows(view, pos)
+        if (rows.length) this.menu.show(rows, e.clientX, e.clientY)
+        return
+      }
       view.dispatch({ selection: { anchor: pos } })
       this.menu.showField(linkRow(view), e.clientX, e.clientY)
     }
     this.contentDOM.addEventListener("click", this.onClick)
+  }
+
+  update(u: ViewUpdate) {
+    hideOnReadOnly(u, this.menu)
   }
 
   destroy() {

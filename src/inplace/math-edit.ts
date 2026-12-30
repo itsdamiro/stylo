@@ -18,11 +18,13 @@ import {
   type Tooltip,
   ViewPlugin,
   type PluginValue,
+  type ViewUpdate,
 } from "@codemirror/view"
 import { ICON_PATHS } from "../toolbar/icon-paths"
 import { inPlaceConfigFacet } from "./config"
 import { createContextMenu, type ContextMenu, type MenuField } from "./context-menu"
 import { mathAtIn } from "./math"
+import { hideOnReadOnly } from "./menu-open"
 
 /**
  * The **Math** row: an editable LaTeX field. Prefilled, with **Remove math**,
@@ -96,7 +98,7 @@ class MathClickEditor implements PluginValue {
     this.contentDOM = view.contentDOM
 
     this.onClick = (e: MouseEvent) => {
-      if (!view.state.facet(inPlaceConfigFacet).math) return
+      if (view.state.readOnly || !view.state.facet(inPlaceConfigFacet).math) return
       const target = e.target as HTMLElement | null
       const el = target?.closest(".cm-inplace-math")
       if (!el) return
@@ -112,6 +114,10 @@ class MathClickEditor implements PluginValue {
       this.menu.showField(mathRow(view), e.clientX, e.clientY)
     }
     this.contentDOM.addEventListener("click", this.onClick)
+  }
+
+  update(u: ViewUpdate) {
+    hideOnReadOnly(u, this.menu)
   }
 
   destroy() {

@@ -16,6 +16,9 @@ Notable changes to Stylo. The format follows
 
 ### Fixed
 
+- **A `readOnly` document can no longer be changed by its reader.** On the in-place canvas a click on a task checkbox ticked it (the box is now disabled, as in `preview`), and under `reveal: "never"` a click on a link or a formula opened its edit field; a link now offers only "Open link". On every surface a URL pasted over selected text made a link, and the formatting, table and list keys edited where a host had made the surface focusable. `insertAtCursor` now has no effect there, as documented. A new `value` and a host's own `dispatch` still apply.
+- **"Open link" is offered only when the host passes `onLinkClick`.** Without it the row did nothing.
+- **`scrollToHeading` no longer stops at a `# comment`** in a code block, an HTML comment or the frontmatter whose words match the heading.
 - **The first click on a `[[wikilink]]` on the in-place canvas now always calls `onWikiLinkClick`.** Before, the click was lost when showing the line's `[[ ]]` moved the link from under the pointer, and always in a table cell. The caret still goes to the clicked place.
 - **Selecting a wikilink's text no longer opens it.** On the canvas a Shift-click no longer calls `onWikiLinkClick`, and a double click calls it once, not twice.
 - **Stylo now passes `trust: false` to KaTeX itself, in `preview`, on the canvas and in table cells.** With `trust` left out, other code on the page that had polluted `Object.prototype.trust` could switch it on and make `\href` in a formula a live link; that is [GHSA-238p-pmpm-9mq7](https://github.com/advisories/GHSA-238p-pmpm-9mq7) (low severity). Math renders as before. `npm audit` keeps listing the advisory, because it goes by the installed `katex` version.

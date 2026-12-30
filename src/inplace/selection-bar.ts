@@ -19,7 +19,7 @@ import { ICON_PATHS, iconSvg } from "../toolbar/icon-paths"
 import { selectionBarItemsFacet } from "./config"
 import { createContextMenu, type ContextMenu } from "./context-menu"
 import { linkRow, wikiLinkRow } from "./link-row"
-import { menuOpenField } from "./menu-open"
+import { hideOnReadOnly, menuOpenField } from "./menu-open"
 import { measureBarPlacement, type Placement } from "./selection-bar-position"
 
 class SelectionBar implements PluginValue {
@@ -89,6 +89,7 @@ class SelectionBar implements PluginValue {
   }
 
   update(u: ViewUpdate) {
+    hideOnReadOnly(u, this.linkMenu)
     // Not `geometryChanged` — scrolling dismisses the bar (see `onScroll`)
     // rather than re-chasing the selection.
     const menuToggled =

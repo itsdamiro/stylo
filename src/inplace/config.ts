@@ -78,15 +78,15 @@ export const revealModeFacet = Facet.define<RevealMode, RevealMode>({
   combine: (values) => values[0] ?? "caret",
 })
 
+/** The host's `onLinkClick` as it is now; `undefined` while it has none. */
+export type LinkHandler = () => ((href: string) => void) | undefined
+
 /**
- * The host's `onLinkClick` (the "Open link" action in the right-click link
- * editor), or `null`. Seeded once by `inPlaceExtension`.
+ * Reads the host's `onLinkClick`, the "Open link" action. A getter, so the row is
+ * offered only while the host has a handler. Seeded once by `inPlaceExtension`.
  */
-export const linkOpenFacet = Facet.define<
-  ((href: string) => void) | null,
-  ((href: string) => void) | null
->({
-  combine: (values) => values[0] ?? null,
+export const linkOpenFacet = Facet.define<LinkHandler, LinkHandler>({
+  combine: (values) => values[0] ?? (() => undefined),
 })
 
 /**

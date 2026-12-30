@@ -12,7 +12,8 @@ export interface StyloHandle {
   /**
    * Put the caret at the start of the first ATX heading (`#` … `######`) whose
    * text matches `text` (trimmed, case-insensitive) and scroll it to the top of
-   * the viewport. Returns `true` when a heading matched.
+   * the viewport. Returns `true` when a heading matched. A `#` line in code, an
+   * HTML comment or the frontmatter does not count.
    */
   scrollToHeading(text: string): boolean
   /**

@@ -127,7 +127,7 @@ export function InPlaceView({
   const [extensions] = useState(() => [
     inPlaceExtension({
       onWikiLinkClick: (target) => clickRef.current?.(target),
-      onLinkClick: (href) => linkRef.current?.(href),
+      linkHandler: () => linkRef.current,
       inPlace,
       hostItems: () => {
         const c = hostItemsRef.current

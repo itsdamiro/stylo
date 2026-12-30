@@ -12,6 +12,7 @@ import {
   imageRegistryFacet,
   inPlaceConfigFacet,
   linkOpenFacet,
+  type LinkHandler,
   menuGroupsFacet,
   resolveContextMenu,
   resolveSelectionBarItems,
@@ -48,8 +49,8 @@ import { wikiLinkClick } from "./wikilink-click"
 export interface InPlaceOptions {
   /** Fired when a rendered `[[wikilink]]` is clicked in the canvas. */
   onWikiLinkClick?: (target: string) => void
-  /** Fired by the link editor's "Open link" action with the link's href. */
-  onLinkClick?: (href: string) => void
+  /** The host's `onLinkClick`, for the "Open link" action, read each time it is offered. */
+  linkHandler?: LinkHandler
   /** Which decoration types render; see ADR-005. Applied once, at construction. */
   inPlace?: InPlaceConfig
   /**
@@ -97,7 +98,7 @@ export function inPlaceExtension(opts: InPlaceOptions = {}): Extension {
     imageRegistryFacet.of(opts.imageRegistry ?? null),
     tableEditingFacet.of(opts.inPlace?.table ?? "source"),
     revealModeFacet.of(opts.inPlace?.reveal ?? "caret"),
-    linkOpenFacet.of(opts.onLinkClick ?? null),
+    opts.linkHandler ? linkOpenFacet.of(opts.linkHandler) : [],
     contextMenuEnabled.of(menu.enabled),
     menuGroupsFacet.of(menu.groups),
     hostItemsFacet.of(opts.hostItems ?? (() => menu.items)),

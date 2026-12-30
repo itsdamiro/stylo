@@ -36,7 +36,7 @@ export function onHiddenRule(state: EditorState): boolean {
 
 /** Backspace / Delete on a rendered rule line — remove the rule. */
 export const removeHiddenRule: Command = (view: EditorView): boolean => {
-  if (activeTableCell(view)) return false
+  if (view.state.readOnly || activeTableCell(view)) return false
   if (!onHiddenRule(view.state)) return false
   return toggleHorizontalRule(view) // the caret is on the rule, so this removes it
 }

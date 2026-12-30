@@ -55,6 +55,16 @@ export function baseExtensions(
   ]
 }
 
+/**
+ * CodeMirror leaves `readOnly` for each command to check, and the Markdown package's
+ * do not (Enter and Backspace in a list, a URL pasted over a selection). This drops
+ * the changes of a user's typing, pasting or deleting. A host's own dispatch carries
+ * no such event (a collaborator's edit, a new `value`) and still applies.
+ */
+const dropUserEdits = EditorState.changeFilter.of(
+  (tr) => !tr.isUserEvent("input") && !tr.isUserEvent("delete"),
+)
+
 /** Extensions that depend on props and are swapped via a compartment on change. */
 export function dynamicConfig(opts: {
   readOnly: boolean
@@ -64,6 +74,7 @@ export function dynamicConfig(opts: {
   return [
     EditorState.readOnly.of(opts.readOnly),
     EditorView.editable.of(!opts.readOnly),
+    opts.readOnly ? dropUserEdits : [],
     opts.placeholder ? placeholderExt(opts.placeholder) : [],
     opts.save ? saveHandler.of(opts.save) : [],
   ]

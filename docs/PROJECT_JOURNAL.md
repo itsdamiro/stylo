@@ -20,6 +20,7 @@ The records moved to [`docs/decisions/`](./decisions/README.md) (ADR-013, 2026-1
 
 | Date       | Entry                                                                                                                                                                                   |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-30 | [Read-only means read-only](./journal/2026-12/2026-12-30_read-only-and-headings.md)                                                                                                     |
 | 2026-12-30 | [The first click on a wikilink on the canvas](./journal/2026-12/2026-12-30_wikilink-first-click.md)                                                                                     |
 | 2026-12-24 | [A live demo page](./journal/2026-12/2026-12-24_live-demo-page.md)                                                                                                                      |
 | 2026-12-24 | [KaTeX and the remark/rehype libraries leave the bundle](./journal/2026-12/2026-12-24_preview-libraries-external.md)                                                                    |

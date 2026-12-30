@@ -131,7 +131,7 @@ const EXTERNAL_LINK: LinkFieldKind<NonNullable<LinkParts>> = {
   partsIn: linkPartsIn,
   editValue: (parts) => bareUrl(parts.url),
   editActions: (view, parts) => {
-    const openHref = view.state.facet(linkOpenFacet)
+    const openHref = view.state.facet(linkOpenFacet)()
     if (!openHref || !parts.url) return []
     return [{ label: "Open link", icon: ICON_PATHS.link, onSelect: () => openHref(parts.url) }]
   },
@@ -188,4 +188,11 @@ export function linkRow(view: EditorView): MenuField {
  *  selection (or the word the menu just selected) on submit. */
 export function wikiLinkRow(view: EditorView): MenuField {
   return linkFieldRow(view, WIKILINK)
+}
+
+/** The rows that only read the `[text](url)` at `pos`: "Open link", for a read-only document. */
+export function openLinkRows(view: EditorView, pos: number): MenuAction[] {
+  const line = view.state.doc.lineAt(pos)
+  const parts = linkPartsIn(line.text, pos - line.from)
+  return (parts && EXTERNAL_LINK.editActions?.(view, parts)) ?? []
 }

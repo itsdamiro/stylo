@@ -67,6 +67,35 @@ test("the ref handle exposes the view, insert, and heading navigation", () => {
   expect(() => ref.current!.focus()).not.toThrow()
 })
 
+test.each([
+  ["a fenced code block", "```sh\n# Setup\n```\n\n# Setup", 5],
+  ["a tilde fence", "~~~\n# Setup\n~~~\n\n## Setup", 5],
+  ["the frontmatter", "---\n# Setup\ntitle: x\n---\n\n# Setup", 6],
+  ["an HTML comment", "<!--\n# Setup\n-->\n\n# Setup", 5],
+])("scrollToHeading passes over the same words in %s", (_where, doc, line) => {
+  const ref = createRef<StyloHandle>()
+  render(<Harness initial={doc} handleRef={ref} />)
+  expect(ref.current!.scrollToHeading("Setup")).toBe(true)
+  const { state } = ref.current!.getView()!
+  expect(state.doc.lineAt(state.selection.main.head).number).toBe(line)
+})
+
+test("scrollToHeading finds nothing when the words are only in code", () => {
+  const ref = createRef<StyloHandle>()
+  render(<Harness initial={"text\n\n```sh\n# Setup\n```"} handleRef={ref} />)
+  expect(ref.current!.scrollToHeading("Setup")).toBe(false)
+  expect(ref.current!.getView()!.state.selection.main.head).toBe(0)
+})
+
+test("scrollToHeading reaches a heading far below what the editor has parsed", () => {
+  const ref = createRef<StyloHandle>()
+  const filler = "```sh\n# Setup\n```\n\nSome *text* here.\n\n".repeat(3000)
+  render(<Harness initial={`${filler}# Setup`} handleRef={ref} />)
+  expect(ref.current!.scrollToHeading("Setup")).toBe(true)
+  const { state } = ref.current!.getView()!
+  expect(state.selection.main.head).toBe(filler.length)
+})
+
 test("the save toolbar button runs onSave and is disabled without a handler", () => {
   const onSave = vi.fn()
   const withHandler = render(

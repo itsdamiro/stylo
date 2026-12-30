@@ -43,6 +43,7 @@ export function buildDecorations(view: EditorView): InPlaceDecorations {
     caretRevealed,
     out,
     toggles,
+    readOnly: view.state.readOnly,
     fmEnd: frontmatterRange(doc)?.to ?? -1,
     quoteRevealed: new Set<number>(),
   }

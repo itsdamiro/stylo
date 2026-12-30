@@ -131,7 +131,10 @@ export interface StyloProps {
    * keeps its built-in inline-SVG icon — Stylo ships no icon dependency.
    */
   icons?: Partial<Record<ToolbarCommandId, ReactNode>>
-  /** Render the source surface read-only. */
+  /**
+   * The reader cannot change the document on any editing surface. A new `value` and
+   * a host's own `dispatch` still apply. Reactive.
+   */
   readOnly?: boolean
   /** Placeholder text shown when the document is empty (source surface). */
   placeholder?: string
