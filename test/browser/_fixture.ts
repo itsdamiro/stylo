@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test"
+import { expect, type Page } from "@playwright/test"
 
 /**
  * Open the browser-test fixture (`playground/fixture.html`) with a config
@@ -16,6 +16,19 @@ export async function openFixture(page: Page, params: Record<string, string> = {
 
 /** The in-place canvas line at `index` (0-based). */
 export const line = (page: Page, index: number) => page.locator(".cm-content .cm-line").nth(index)
+
+/**
+ * Click the first row of the suggestion list, once the list has settled. While it
+ * asks for new rows after a letter, CodeMirror marks it disabled and ignores a click.
+ * A click and not Enter, which the keymap ignores for ~75ms after the list opens
+ * (interactionDelay).
+ */
+export async function clickSuggestion(page: Page) {
+  const popup = page.locator(".cm-tooltip-autocomplete")
+  await expect(popup).toBeVisible()
+  await expect(popup).not.toHaveClass(/cm-tooltip-autocomplete-disabled/)
+  await popup.locator("li").first().click()
+}
 
 /** The line the caret is on, and its offset from that line's start, read from the DOM selection. */
 export const caret = (page: Page) =>
