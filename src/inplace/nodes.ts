@@ -26,6 +26,7 @@ export interface NodeCtx {
   caretRevealed: Set<number>
   out: Range<Decoration>[]
   toggles: ResolvedToggles
+  readOnly: boolean
   /** End of the frontmatter block, or -1. Nodes within are left to `frontmatterField`. */
   fmEnd: number
   /** Lines of a blockquote / callout whose block the caret is in — its `> ` and

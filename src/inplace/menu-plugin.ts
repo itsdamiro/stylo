@@ -5,14 +5,14 @@
  * there is no `contextmenu` event, so a long-press opens the same menu.
  */
 
-import { ViewPlugin, type EditorView, type PluginValue } from "@codemirror/view"
+import { ViewPlugin, type EditorView, type PluginValue, type ViewUpdate } from "@codemirror/view"
 import { contextMenuEnabled } from "./config"
 import { createContextMenu, type ContextMenu, type MenuRow } from "./context-menu"
 import { menuRows } from "./context-menu-actions"
 import { hasReadOnlyItems, hostRows } from "./host-items"
 import { wrapAt } from "./wrap-at"
 import { attachLongPress, type LongPressHandle } from "./long-press"
-import { setMenuOpen } from "./menu-open"
+import { hideOnReadOnly, setMenuOpen } from "./menu-open"
 
 class ContextMenuController implements PluginValue {
   private view: EditorView
@@ -150,6 +150,10 @@ class ContextMenuController implements PluginValue {
     if (!rows.length) return false
     this.menu.show(rows, x, y)
     return true
+  }
+
+  update(u: ViewUpdate) {
+    hideOnReadOnly(u, this.menu)
   }
 
   destroy() {

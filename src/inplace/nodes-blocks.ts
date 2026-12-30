@@ -104,11 +104,12 @@ export function decorateListMark(node: SyntaxNodeRef, ctx: NodeCtx): boolean | u
 }
 
 export function decorateTaskMarker(node: SyntaxNodeRef, ctx: NodeCtx): boolean | undefined {
-  const { doc, revealed, out, toggles } = ctx
+  const { doc, revealed, out, toggles, readOnly } = ctx
   if (!toggles.tasks) return false
   if (!revealed.has(doc.lineAt(node.from).number)) {
     const checked = doc.sliceString(node.from + 1, node.to - 1).toLowerCase() === "x"
-    out.push(Decoration.replace({ widget: new CheckboxWidget(checked) }).range(node.from, node.to))
+    const widget = new CheckboxWidget(checked, readOnly)
+    out.push(Decoration.replace({ widget }).range(node.from, node.to))
   }
   return false
 }

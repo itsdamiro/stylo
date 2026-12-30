@@ -27,6 +27,12 @@ The durable half of the handoff: traps that have already cost time, and the exac
 - **Cause:** the press moves the caret, which redraws the line or the table cell. The pressed element has moved or is gone by the release, so the browser sends its `click` elsewhere or not at all. A test that dispatches `click` on its own skips the press.
 - **Do this:** remember the target on `mousedown` and act on `mouseup` (`src/inplace/wikilink-click.ts`), or keep the press from moving the caret (`table-static-paint.ts`). Test with a real press in `test/browser/`, also near the edge of the element.
 
+### A command that edits a read-only document
+
+- **Symptom:** a new shortcut, menu row or widget changes a `readOnly` document.
+- **Cause:** CodeMirror's `readOnly` is a flag that each command checks for itself. Stylo drops only changes that carry a user event of `input` or `delete` (`dropUserEdits` in `src/editor/extensions.ts`), so that a host's own `dispatch` still works.
+- **Do this:** return early on `view.state.readOnly` in the command. A new shortcut goes into the key list in `test/readonly-inplace.test.tsx`.
+
 ### A broken package that every test still passes
 
 - **Symptom:** a consumer cannot install or type-check Stylo, although `npm run test` and `npm run build` pass.

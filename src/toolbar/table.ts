@@ -68,6 +68,7 @@ export function tableActive(state: EditorState): boolean {
 
 /** Rewrite the table to an aligned grid and move the caret to `target` cell. */
 function navigate(view: EditorView, target: (grid: Grid, loc: CellLoc) => CellLoc | null): boolean {
+  if (view.state.readOnly) return false
   const region = findTable(view.state.doc, view.state.selection.main.head)
   if (!region) return false
   const grid = parseGrid(region.lines)

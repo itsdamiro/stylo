@@ -14,13 +14,14 @@ const dist = fileURLToPath(new URL("../dist/", import.meta.url))
 
 /** prefix -> max gzipped bytes */
 const BUDGETS = {
-  "stylo.js": 6_000, // entry, always loaded — keep it tiny. Bumped from 4,000: the
-  // toolbar overflow menu (fit, hook, menu) adds ~2,000 B and lives in the bar
-  InPlaceView: 27_000, // in-place canvas glue — bumped from 22,000, then 23,000, then 24,000, 26,000:
+  "stylo.js": 6_500, // entry, always loaded — keep it tiny. Bumped from 4,000: the
+  // toolbar overflow menu (fit, hook, menu) adds ~2,000 B and lives in the bar; from 6,000: telling
+  // a heading from a `# comment` in `scrollToHeading` adds ~170 B
+  InPlaceView: 27_500, // in-place canvas glue — bumped from 22,000, then 23,000, then 24,000, 26,000, 27,000:
   // the readOnly table-cell guard and the exitBelow / insertTable fixes (2026-09-13) left only
   // 27 B of headroom; host items in the context menu (2026-10-05) add ~630 B; host cell marks
   // (0.20.0) took it over 24,000, and host cell widgets (0.21.0) add ~570 B; the Markdown image
-  // widget and its portal (ADR-014) add ~480 B
+  // widget and its portal (ADR-014) add ~480 B; keeping a read-only document unchanged adds ~160 B
   Preview: 4_000, // preview glue
   useCodeMirror: 13_000, // editor glue shared by every CodeMirror surface
   icons: 3_000, // toolbar glyphs, labels, and item config — shared by the bar and the customizer

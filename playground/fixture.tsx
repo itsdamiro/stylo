@@ -27,8 +27,9 @@ import "katex/dist/katex.min.css"
  *   ?sticky=top|bottom                    (default none)
  *   ?toolbar=0                            (default on)
  *   ?theme=dark                           (default light)
- *   ?doc=basic|math|code|rule|table|long|embed|embedtight|image|imagefull|imageedge|imagewide|imageinline|imageinlinewide|wikilinks (default basic)
- *                                         (every onWikiLinkClick target is pushed to window.__wikiClicks)
+ *   ?doc=basic|math|code|rule|table|long|embed|embedtight|image|imagefull|imageedge|imagewide|imageinline|imageinlinewide|wikilinks|tasks (default basic)
+ *                                         (every onWikiLinkClick target is pushed to window.__wikiClicks, every
+ *                                         onLinkClick href to window.__linkClicks)
  *   ?wikilinks=1                          (canned wikiLinkSource; default off)
  *   ?tags=1                               (canned tagSource; default off)
  *   ?embed=1                              (canned embedSource; default off)
@@ -160,6 +161,15 @@ const DOCS: Record<string, string> = {
     "| [[Gamma]] | plain |",
     "",
     "The end.",
+  ].join("\n"),
+  tasks: [
+    "# Tasks",
+    "",
+    "- [ ] a task",
+    "",
+    "See [the docs](https://example.com/docs) and $x$ here.",
+    "",
+    "Plain words.",
   ].join("\n"),
   long: [
     "# Long document",
@@ -392,6 +402,10 @@ function Fixture() {
         onWikiLinkClick={(target) => {
           const w = window as unknown as { __wikiClicks?: string[] }
           w.__wikiClicks = [...(w.__wikiClicks ?? []), target]
+        }}
+        onLinkClick={(href) => {
+          const w = window as unknown as { __linkClicks?: string[] }
+          w.__linkClicks = [...(w.__linkClicks ?? []), href]
         }}
         wikiLinkSource={wikiLinkSource}
         tagSource={tagSource}

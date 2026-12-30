@@ -1,4 +1,5 @@
 import { StateEffect, StateField } from "@codemirror/state"
+import type { ViewUpdate } from "@codemirror/view"
 
 /**
  * Tracks whether the in-place right-click menu is open. The selection bar reads
@@ -16,3 +17,12 @@ export const menuOpenField = StateField.define<boolean>({
     return open
   },
 })
+
+/**
+ * Close a floating menu when the document turns read-only: its rows were built
+ * while the document could be edited. Deferred, because closing the right-click
+ * menu dispatches, which a view does not allow inside an update.
+ */
+export function hideOnReadOnly(u: ViewUpdate, menu: { hide: () => void }): void {
+  if (u.state.readOnly && !u.startState.readOnly) queueMicrotask(() => menu.hide())
+}
