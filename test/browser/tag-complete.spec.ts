@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { openFixture } from "./_fixture"
+import { clickSuggestion, openFixture } from "./_fixture"
 
 test.describe("#tag autocomplete", () => {
   test("typing after # opens the popup, and accepting inserts the tag", async ({ page }) => {
@@ -12,9 +12,7 @@ test.describe("#tag autocomplete", () => {
     await expect(popup).toBeVisible()
     await expect(popup.locator("li")).toHaveText(["project", "project/urgent"])
 
-    // Click the row rather than pressing Enter: the keymap ignores Enter for
-    // ~75ms after the popup opens (interactionDelay), which the CI runner hits.
-    await popup.locator("li").first().click()
+    await clickSuggestion(page)
     await expect(page.locator(".cm-content .cm-line").first()).toHaveText("# Field notes #project")
   })
 
@@ -30,11 +28,9 @@ test.describe("#tag autocomplete", () => {
     await openFixture(page, { mode: "in-place", tags: "1", doc: "basic" })
     await page.locator(".cm-content .cm-line").nth(4).click()
     await page.keyboard.press("End")
-    await page.keyboard.type(" #recipe")
+    await page.keyboard.type(" #rec")
 
-    const popup = page.locator(".cm-tooltip-autocomplete")
-    await expect(popup).toBeVisible()
-    await popup.locator("li").first().click()
+    await clickSuggestion(page)
     await expect(page.locator(".cm-content .cm-line").nth(4)).toContainText("#recipe")
   })
 })

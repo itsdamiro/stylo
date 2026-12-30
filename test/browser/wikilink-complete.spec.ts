@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { openFixture } from "./_fixture"
+import { clickSuggestion, openFixture } from "./_fixture"
 
 test.describe("[[wikilink]] autocomplete", () => {
   test("typing inside [[ opens the popup, and accepting inserts a closed link", async ({
@@ -14,9 +14,7 @@ test.describe("[[wikilink]] autocomplete", () => {
     await expect(popup).toBeVisible()
     await expect(popup.locator("li")).toHaveText(["Guide/API Reference"])
 
-    // Click the row rather than pressing Enter: the keymap ignores Enter for
-    // ~75ms after the popup opens (interactionDelay), which the CI runner hits.
-    await popup.locator("li").first().click()
+    await clickSuggestion(page)
     await expect(page.locator(".cm-content .cm-line").first()).toHaveText(
       "# Field notes [[Guide/API Reference]]",
     )
@@ -36,9 +34,7 @@ test.describe("[[wikilink]] autocomplete", () => {
     await page.keyboard.press("End")
     await page.keyboard.type(" [[Getting")
 
-    const popup = page.locator(".cm-tooltip-autocomplete")
-    await expect(popup).toBeVisible()
-    await popup.locator("li").first().click()
+    await clickSuggestion(page)
     await expect(page.locator(".cm-content .cm-line").nth(4)).toContainText("[[Getting Started]]")
   })
 })
