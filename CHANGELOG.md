@@ -4,7 +4,7 @@ Notable changes to Stylo. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
 [Semantic Versioning](https://semver.org/) from 1.0.0 onward.
 
-## [Unreleased]
+## [0.28.0] - 2026-12-31
 
 Changes to names and types, made now because after 1.0 each would need a major version. Why, and what else was weighed: [ADR-020](./docs/decisions/020-public-api-before-1-0.md).
 
@@ -954,6 +954,7 @@ consumable from git. Never tagged and never published to npm; 0.2.0 was the firs
 - `inPlace` config is read once at mount; changing it needs a remount. (Now
   documented as an intentional contract — see `[Unreleased]`.)
 
+[0.28.0]: https://github.com/itsdamiro/stylo/releases/tag/v0.28.0
 [0.27.0]: https://github.com/itsdamiro/stylo/releases/tag/v0.27.0
 [0.26.0]: https://github.com/itsdamiro/stylo/releases/tag/v0.26.0
 [0.25.1]: https://github.com/itsdamiro/stylo/releases/tag/v0.25.1
