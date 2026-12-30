@@ -86,6 +86,50 @@ test("a footnote link stays on the page, with the visitor's text", async ({ page
   expect(context.pages()).toHaveLength(1)
 })
 
+/** Records what the page asks to open, so no test leaves for another site. */
+const recordOpened = (page: Page) =>
+  page.addInitScript(() => {
+    const opened: string[][] = []
+    Object.assign(window, { opened })
+    window.open = (...args) => {
+      opened.push(args.map(String))
+      return null
+    }
+  })
+const opened = (page: Page) =>
+  page.evaluate(() => (window as unknown as { opened: string[][] }).opened)
+const PROJECT = ["https://github.com/itsdamiro/stylo", "_blank", "noopener"]
+
+for (const name of ["Preview", "Split"]) {
+  test(`the tour's ordinary link opens through the app in ${name}`, async ({ page, context }) => {
+    await recordOpened(page)
+    await open(page)
+    await mode(page, name)
+    await page.getByRole("link", { name: "Stylo on GitHub" }).click()
+    expect(await opened(page)).toEqual([PROJECT])
+    expect(context.pages()).toHaveLength(1)
+  })
+}
+
+test("a click on the tour's ordinary link in place shows its Markdown", async ({ page }) => {
+  await recordOpened(page)
+  await page.setViewportSize({ width: 1280, height: 2400 }) // tall, so the canvas draws the link
+  await open(page)
+  const line = page.locator(".cm-line", { hasText: "An ordinary link" })
+  await expect(line).not.toContainText(PROJECT[0]!)
+  await line.getByText("Stylo on GitHub").click()
+  await expect(line).toContainText(`[Stylo on GitHub](${PROJECT[0]})`)
+  expect(await opened(page)).toEqual([])
+})
+
+test("Cmd / Ctrl+U writes no tags, as the demo has no underline button", async ({ page }) => {
+  await open(page)
+  const title = page.locator(".cm-line").first()
+  await title.dblclick()
+  await page.keyboard.press("ControlOrMeta+u")
+  await expect(page.locator(".cm-content")).not.toContainText("<u>")
+})
+
 test("`[[` and a letter suggest the tour's headings", async ({ page }) => {
   await open(page)
   await page.locator(".cm-line").first().click()

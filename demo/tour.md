@@ -34,6 +34,8 @@ Click a cell and type. With a mouse, hover over the table for the row and column
 > [!tip] Wikilinks
 > `[[Name]]` links to another note. What a click does is up to the app. In this demo it jumps to the heading with that name: [[Math]], or [[Code|the code block]]. Type `[[` and a letter to get suggestions.
 
+An ordinary link, such as [Stylo on GitHub](https://github.com/itsdamiro/stylo), is the app's to open too. In **Preview** and **Split**, a click opens it in a new tab. While you edit in place, a click shows its Markdown instead, so you can change the address.
+
 ## Images
 
 ![The same Markdown file goes into Stylo and comes out](round-trip.svg)
