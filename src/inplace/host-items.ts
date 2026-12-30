@@ -23,11 +23,11 @@ export interface HostRowsContext {
   prepare?: () => void
 }
 
-/** A `ReactNode` icon, rendered once to a detached element. Cloned per row. */
+/** An icon, rendered once to a detached element. Cloned per row. */
 const iconCache = new WeakMap<object, Node | null>()
 
 function renderIcon(icon: ContextMenuItem["icon"], key: ContextMenuItem): Node | null {
-  if (icon == null || typeof icon === "string") return null
+  if (!icon) return null
   if (iconCache.has(key)) return iconCache.get(key) ?? null
   const host = document.createElement("span")
   const root = createRoot(host)
@@ -67,7 +67,6 @@ export function hostRows(view: EditorView, ctx: HostRowsContext): MenuRow[] {
     rows.push({
       id: item.id,
       label: item.title,
-      icon: typeof item.icon === "string" ? item.icon : undefined,
       iconNode: node ?? undefined,
       disabled: item.disabled?.(view.state) ?? false,
       onSelect: () => {

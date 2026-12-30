@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest"
-import { cleanup, render, screen } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { Stylo } from "../src/Stylo"
 
 afterEach(cleanup)
@@ -18,6 +18,20 @@ test("split mode renders both the source surface and the preview, with no warnin
   expect(warn).not.toHaveBeenCalled()
 
   warn.mockRestore()
+})
+
+test("split hands a link clicked in its preview pane to onLinkClick", async () => {
+  const onLinkClick = vi.fn()
+  render(
+    <Stylo
+      value="[ext](https://example.com/a)"
+      onChange={() => {}}
+      mode="split"
+      onLinkClick={onLinkClick}
+    />,
+  )
+  fireEvent.click(await screen.findByRole("link", { name: "ext" }))
+  expect(onLinkClick).toHaveBeenCalledExactlyOnceWith("https://example.com/a")
 })
 
 test('split forwards frontmatter="code" to its preview pane', async () => {

@@ -7,9 +7,9 @@ import type {
   InPlaceDecorationToggles,
   MenuGroupId,
   RevealMode,
+  SelectionBarItemId,
   SelectionUI,
   TableEditing,
-  ToolbarCommandId,
 } from "../types"
 import type { EmbedRegistry } from "./embed-registry"
 
@@ -108,7 +108,7 @@ export const DEFAULT_MENU_GROUPS: MenuGroupId[] = [
 ]
 
 /** The selection bar's buttons in their default order. */
-export const DEFAULT_SELECTION_BAR_ITEMS: ToolbarCommandId[] = [
+export const DEFAULT_SELECTION_BAR_ITEMS: SelectionBarItemId[] = [
   "bold",
   "italic",
   "strike",
@@ -167,7 +167,7 @@ export const menuGroupsFacet = Facet.define<MenuGroupId[], MenuGroupId[]>({
 })
 
 /** Selection-bar buttons, resolved to the known inline ids in the given order. */
-export function resolveSelectionBarItems(ids?: ToolbarCommandId[]): ToolbarCommandId[] {
+export function resolveSelectionBarItems(ids?: SelectionBarItemId[]): SelectionBarItemId[] {
   if (!ids?.length) return DEFAULT_SELECTION_BAR_ITEMS
   const kept = ids.filter((id) => DEFAULT_SELECTION_BAR_ITEMS.includes(id))
   return kept.length ? kept : DEFAULT_SELECTION_BAR_ITEMS
@@ -177,7 +177,7 @@ export function resolveSelectionBarItems(ids?: ToolbarCommandId[]): ToolbarComma
  * Ordered selection-bar button ids. Seeded once by `inPlaceExtension`; read by
  * `selection-bar.ts`.
  */
-export const selectionBarItemsFacet = Facet.define<ToolbarCommandId[], ToolbarCommandId[]>({
+export const selectionBarItemsFacet = Facet.define<SelectionBarItemId[], SelectionBarItemId[]>({
   combine: (values) => values[0] ?? DEFAULT_SELECTION_BAR_ITEMS,
 })
 

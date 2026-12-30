@@ -1,10 +1,11 @@
 import { useState } from "react"
-import { afterEach, expect, test, vi } from "vitest"
+import { afterEach, describe, expect, test, vi } from "vitest"
 import { cleanup, render } from "@testing-library/react"
 import { EditorSelection, EditorState } from "@codemirror/state"
-import { EditorView } from "@codemirror/view"
+import { EditorView, runScopeHandlers } from "@codemirror/view"
 import { markdownLanguage } from "@codemirror/lang-markdown"
 import { Stylo } from "../src/Stylo"
+import type { StyloMode, ToolbarConfig } from "../src/types"
 import stylo from "../src/styles/stylo.module.css"
 import { BUILTIN_BY_ID, BUILTIN_COMMANDS } from "../src/toolbar/commands"
 import { DEFAULT_TOOLBAR_ITEMS, resolveToolbarItems } from "../src/toolbar/config"
@@ -683,9 +684,9 @@ test("toolbar.sticky is off by default — no sticky class, no root modifier", (
   expect(root.classList.contains(stylo.stickyToolbarRootTop!)).toBe(false)
 })
 
-test("toolbar={{ sticky: true }} is an alias for bottom", () => {
+test("toolbar={{ sticky: 'bottom' }} pins to the bottom", () => {
   const { container } = render(
-    <Stylo value="x" onChange={() => {}} mode="source" toolbar={{ sticky: true }} />,
+    <Stylo value="x" onChange={() => {}} mode="source" toolbar={{ sticky: "bottom" }} />,
   )
   const bar = container.querySelector('[role="toolbar"]')!
   expect(bar.classList.contains(stylo.toolbarSticky!)).toBe(true)
@@ -694,6 +695,14 @@ test("toolbar={{ sticky: true }} is an alias for bottom", () => {
   expect(bar.getAttribute("style")).toContain("translate") // nudged by useKeyboardInset
   const root = container.querySelector(`.${stylo.root}`)!
   expect(root.classList.contains(stylo.stickyToolbarRootBottom!)).toBe(true)
+})
+
+test("sticky: true, the old spelling of bottom, no longer pins the bar", () => {
+  const { container } = render(
+    <Stylo value="x" onChange={() => {}} mode="source" toolbar={{ sticky: true as never }} />,
+  )
+  const bar = container.querySelector('[role="toolbar"]')!
+  expect(bar.classList.contains(stylo.toolbarSticky!)).toBe(false)
 })
 
 test("toolbar={{ sticky: 'top' }} pins to the top instead", () => {
@@ -724,7 +733,7 @@ test("sticky: 'top' re-asserts its transform via a rAF watchdog, not a one-time 
   await vi.waitFor(() => expect(bar.getAttribute("style")).not.toBe(first))
 })
 
-test("stickyVisibility defaults to 'consistent' — no fade", () => {
+test("stickyVisibility defaults to 'always' — no fade", () => {
   const { container } = render(
     <Stylo value="x" onChange={() => {}} mode="source" toolbar={{ sticky: "top" }} />,
   )
@@ -733,13 +742,13 @@ test("stickyVisibility defaults to 'consistent' — no fade", () => {
   expect(bar.getAttribute("aria-hidden")).toBeNull()
 })
 
-test("stickyVisibility: 'dynamic' fades the bar out until the surface is focused", async () => {
+test("stickyVisibility: 'focus' fades the bar out until the surface is focused", async () => {
   const { container } = render(
     <Stylo
       value="x"
       onChange={() => {}}
       mode="source"
-      toolbar={{ sticky: "top", stickyVisibility: "dynamic" }}
+      toolbar={{ sticky: "top", stickyVisibility: "focus" }}
     />,
   )
   const bar = container.querySelector('[role="toolbar"]')!
@@ -759,7 +768,7 @@ test("stickyVisibility: 'dynamic' fades the bar out until the surface is focused
 test("a sticky bar still renders its buttons and runs commands", async () => {
   function Host() {
     const [v, setV] = useState("hi")
-    return <Stylo value={v} onChange={setV} mode="source" toolbar={{ sticky: true }} />
+    return <Stylo value={v} onChange={setV} mode="source" toolbar={{ sticky: "bottom" }} />
   }
   const { container } = render(<Host />)
   const bold = container.querySelector<HTMLButtonElement>('button[data-command="bold"]')!
@@ -791,6 +800,53 @@ test("underline is disabled in a fenced code block and inside inline code", () =
   const inlineCode = mkView("a `snippet` b", 5) // inside `snippet`
   expect(BUILTIN_BY_ID.underline!.disabled!(inlineCode.state)).toBe(true)
   expect(BUILTIN_BY_ID.underline!.disabled!(mkView("plain words", 3).state)).toBe(false)
+})
+
+describe("Mod-u underlines only while the underline button is on the bar", () => {
+  const WITH = { items: ["bold", "underline"] } satisfies ToolbarConfig
+  const open = async (toolbar?: boolean | ToolbarConfig, mode: StyloMode = "source") => {
+    const ui = (t: typeof toolbar) => (
+      <Stylo value="hello world" onChange={() => {}} mode={mode} toolbar={t} />
+    )
+    const { container, rerender } = render(ui(toolbar))
+    const el = await vi.waitFor(() => {
+      const found = container.querySelector<HTMLElement>(".cm-editor")
+      if (!found) throw new Error("not mounted")
+      return found
+    })
+    const view = EditorView.findFromDOM(el)!
+    const press = () => {
+      view.dispatch({ selection: { anchor: 0 } })
+      view.dispatch({ selection: { anchor: 0, head: 5 }, userEvent: "select" })
+      const event = new KeyboardEvent("keydown", { key: "u", keyCode: 85, ctrlKey: true })
+      runScopeHandlers(view, event, "editor")
+      return view.state.doc.toString()
+    }
+    return { view, press, setToolbar: (t: typeof toolbar) => rerender(ui(t)) }
+  }
+
+  test.each(["source", "split", "in-place"] as const)("with the button, in %s", async (mode) => {
+    const { press } = await open(WITH, mode)
+    expect(press()).toBe("<u>hello</u> world")
+  })
+
+  const WITHOUT = [undefined, false, { items: ["bold"] } satisfies ToolbarConfig]
+  const MODES = ["source", "split", "in-place"] as const
+  test.each(MODES.flatMap((mode) => WITHOUT.map((toolbar) => ({ mode, toolbar }))))(
+    "without it the key undoes the selection, as CodeMirror binds it: %j",
+    async ({ mode, toolbar }) => {
+      const { view, press } = await open(toolbar, mode)
+      expect(press()).toBe("hello world")
+      expect(view.state.selection.main.empty).toBe(true) // back to the caret before the selection
+    },
+  )
+
+  test("it follows the toolbar prop without a remount", async () => {
+    const { press, setToolbar } = await open(false)
+    expect(press()).toBe("hello world")
+    setToolbar(WITH)
+    expect(press()).toBe("<u>hello</u> world")
+  })
 })
 
 test("underline ships as a command, bound to Mod-u, but is not in the default bar", () => {

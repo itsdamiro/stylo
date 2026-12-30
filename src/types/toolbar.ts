@@ -86,21 +86,21 @@ export interface ToolbarConfig {
   render?: (bar: ReactNode, ctx: { view: EditorView | null }) => ReactNode
   /**
    * Fix the bar to an edge of the **window** instead of wherever `<Stylo>`
-   * sits on the page. `"bottom"` (or `true`) rides above the on-screen
+   * sits on the page. `"bottom"` rides above the on-screen
    * keyboard, tracked via the `visualViewport` API; `"top"` pins to the top
    * edge, which needs no keyboard tracking and can't be covered by it or by a
    * platform's own input accessory bar. Off (`false`, the default) is right
    * for a small embedded field; a host opts in deliberately for a
    * full-screen editor. See the toolbar reference's "On touch" section.
    */
-  sticky?: boolean | "top" | "bottom"
+  sticky?: "top" | "bottom" | false
   /**
    * When `sticky` is set, whether the bar stays on screen the whole time
-   * (`"consistent"`, the default) or only while the editing surface actually
-   * has focus (`"dynamic"`) — faded out otherwise, so it doesn't sit over the
+   * (`"always"`, the default) or only while the editing surface actually
+   * has focus (`"focus"`) — faded out otherwise, so it doesn't sit over the
    * content while the caret is elsewhere. Ignored when `sticky` is off.
    */
-  stickyVisibility?: "consistent" | "dynamic"
+  stickyVisibility?: "always" | "focus"
   /**
    * What the bar does when its buttons do not fit. `"wrap"` (the default)
    * breaks onto further lines between groups. `"menu"` keeps one row: the

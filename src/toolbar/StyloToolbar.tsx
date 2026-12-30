@@ -6,7 +6,7 @@ import { Toolbar } from "./Toolbar"
 /** The window edge a `toolbar.sticky` config pins the bar to, or `false`. */
 export function stickyEdge(toolbar: StyloProps["toolbar"]): "top" | "bottom" | false {
   const sticky = toolbar && typeof toolbar === "object" ? toolbar.sticky : undefined
-  return sticky === "top" ? "top" : sticky ? "bottom" : false
+  return sticky === "top" || sticky === "bottom" ? sticky : false
 }
 
 interface StyloToolbarProps {

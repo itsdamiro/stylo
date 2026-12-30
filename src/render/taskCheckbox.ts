@@ -28,13 +28,13 @@ const CHECKBOX_PREFIX = /^[ \t]*(?:[-*+]|\d+[.)])[ \t]+\[([ xX])\]/
 export function findCheckboxOffsets(
   value: string,
   itemStart: number,
-): { start: number; end: number } | null {
+): { from: number; to: number } | null {
   const lineEnd = value.indexOf("\n", itemStart)
   const prefix = value.slice(itemStart, lineEnd === -1 ? value.length : lineEnd)
   const match = CHECKBOX_PREFIX.exec(prefix)
   if (!match) return null
-  const start = itemStart + match[0].length - 3
-  return { start, end: start + 3 }
+  const from = itemStart + match[0].length - 3
+  return { from, to: from + 3 }
 }
 
 /**

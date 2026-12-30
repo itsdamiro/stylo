@@ -199,7 +199,9 @@ describe("a read-only document is never written to", () => {
   ] as const
 
   test.each(SURFACES)("no key edits it: %j", async (surface) => {
-    const { onChange, view } = await open({ value: DOC, ...surface })
+    // The underline button is on the bar, so that `Mod-u` is live and this proves it held back.
+    const toolbar = { items: ["underline" as const] }
+    const { onChange, view } = await open({ value: DOC, toolbar, ...surface })
     for (const [key, keyCode, init] of KEYS)
       for (let anchor = 0; anchor <= DOC.length; anchor++) {
         view.dispatch({ selection: { anchor } })

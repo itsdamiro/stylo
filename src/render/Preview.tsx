@@ -28,6 +28,8 @@ const REHYPE_PLUGINS: Options["rehypePlugins"] = [[rehypeKatex, { trust: false }
 export interface PreviewProps {
   value: string
   onWikiLinkClick?: (target: string) => void
+  /** Opens a normal link in place of the browser. Omit and links open as usual. */
+  onLinkClick?: (href: string) => void
   /** Resolves `![[ref]]` embeds. Omit and `![[…]]` stays literal. */
   embedSource?: EmbedSource
   /** Resolves a Markdown image, alone on its line or in text. Omit and images render as before. */
@@ -67,6 +69,7 @@ export interface PreviewProps {
 export function Preview({
   value,
   onWikiLinkClick,
+  onLinkClick,
   embedSource,
   imageSource,
   onResolveError,
@@ -102,12 +105,16 @@ export function Preview({
   // and `Embed`).
   const valueRef = useRef(value)
   valueRef.current = value
+  // Same for the link handler, which a host often writes inline.
+  const linkClickRef = useRef(onLinkClick)
+  linkClickRef.current = onLinkClick
 
   const components = useMemo(
     () =>
       buildPreviewComponents({
         valueRef,
         onWikiLinkClick,
+        linkClickRef,
         embedSource,
         imageSource,
         onResolveError,

@@ -3,7 +3,7 @@
 // `exports` map, every exported type, the imperative handle, both CSS entries —
 // so a broken `exports`, a missing `.d.ts`, an accidental hard dependency, or a
 // React-19-only type in the published `.d.ts` fails CI here rather than in a real
-// project. Pinned to `@types/react@18` to hold the `>=18` peer range honest.
+// project. Pinned to `@types/react@18` to hold the `^18 || ^19` peer range honest.
 import { StrictMode, useRef, useState } from "react"
 import { createRoot } from "react-dom/client"
 import {

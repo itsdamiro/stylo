@@ -31,9 +31,9 @@ test("clicking an unchecked box reports offsets that splice to [x]", () => {
   expect(onTaskToggle).toHaveBeenCalledTimes(1)
   const info = onTaskToggle.mock.calls[0]![0]
   expect(info.checked).toBe(true)
-  expect(value.slice(info.start, info.end)).toBe("[ ]")
+  expect(value.slice(info.from, info.to)).toBe("[ ]")
 
-  const spliced = value.slice(0, info.start) + "[x]" + value.slice(info.end)
+  const spliced = value.slice(0, info.from) + "[x]" + value.slice(info.to)
   expect(spliced).toBe("- [x] Buy milk\n- [x] Walk the dog")
 })
 
@@ -47,9 +47,9 @@ test("clicking a checked box reports checked: false", () => {
 
   const info = onTaskToggle.mock.calls[0]![0]
   expect(info.checked).toBe(false)
-  expect(value.slice(info.start, info.end)).toBe("[x]")
+  expect(value.slice(info.from, info.to)).toBe("[x]")
 
-  const spliced = value.slice(0, info.start) + "[ ]" + value.slice(info.end)
+  const spliced = value.slice(0, info.from) + "[ ]" + value.slice(info.to)
   expect(spliced).toBe("- [ ] Buy milk\n- [ ] Walk the dog")
 })
 
@@ -62,7 +62,7 @@ test("second item in a longer list still maps to its own marker, not the first",
   fireEvent.click(boxes[2]!)
 
   const info = onTaskToggle.mock.calls[0]![0]
-  const spliced = value.slice(0, info.start) + "[x]" + value.slice(info.end)
+  const spliced = value.slice(0, info.from) + "[x]" + value.slice(info.to)
   expect(spliced).toBe("- [ ] one\n- [ ] two\n- [x] three")
 })
 
@@ -74,8 +74,8 @@ test("a checkbox marker followed by bracket-like text in the same item isn't con
   fireEvent.click(container.querySelector("input[type=checkbox]")!)
 
   const info = onTaskToggle.mock.calls[0]![0]
-  expect(value.slice(info.start, info.end)).toBe("[ ]")
-  const spliced = value.slice(0, info.start) + "[x]" + value.slice(info.end)
+  expect(value.slice(info.from, info.to)).toBe("[ ]")
+  const spliced = value.slice(0, info.from) + "[x]" + value.slice(info.to)
   expect(spliced).toBe("- [x] buy [milk] at the store")
 })
 
@@ -88,7 +88,7 @@ test("an ordered task list item maps to its own marker", () => {
   fireEvent.click(boxes[1]!)
 
   const info = onTaskToggle.mock.calls[0]![0]
-  const spliced = value.slice(0, info.start) + "[x]" + value.slice(info.end)
+  const spliced = value.slice(0, info.from) + "[x]" + value.slice(info.to)
   expect(spliced).toBe("1. [ ] first\n2. [x] second")
 })
 
@@ -103,7 +103,7 @@ test("a loose task list (blank line between items) still enables and maps correc
 
   fireEvent.click(boxes[1]!)
   const info = onTaskToggle.mock.calls[0]![0]
-  const spliced = value.slice(0, info.start) + "[x]" + value.slice(info.end)
+  const spliced = value.slice(0, info.from) + "[x]" + value.slice(info.to)
   expect(spliced).toBe("- [ ] one\n\n- [x] two")
 })
 

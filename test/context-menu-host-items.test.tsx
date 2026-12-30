@@ -111,7 +111,7 @@ test("disabled(state) greys the row", async () => {
   )
 })
 
-test("a ReactNode icon renders as a leading svg; a string is a stroke path", async () => {
+test("an element icon renders as a leading svg; a string from untyped code draws nothing", async () => {
   const { view } = await mount("Heading here", {
     contextMenu: {
       items: [
@@ -124,15 +124,15 @@ test("a ReactNode icon renders as a leading svg; a string is a stroke path", asy
             </svg>
           ),
         }),
-        item({ id: "s", title: "Path", icon: "M2 2l8 8" }),
+        item({ id: "s", title: "Path", icon: "M2 2l8 8" as never }),
       ],
     },
   })
   rightClick(view.contentDOM)
   expect(view.dom.querySelector('[data-menu-item="n"] svg[data-hugeicon="x"]')).not.toBeNull()
-  expect(view.dom.querySelector('[data-menu-item="s"] svg path')?.getAttribute("d")).toBe(
-    "M2 2l8 8",
-  )
+  const plain = view.dom.querySelector('[data-menu-item="s"]')!
+  expect(plain.querySelector("svg")).toBeNull()
+  expect(plain.textContent).toBe("Path")
 })
 
 test("a fenced code block still gets the host group", async () => {

@@ -23,11 +23,10 @@ export interface ToolbarProps {
   icons?: Partial<Record<ToolbarCommandId, ReactNode>>
   /** Render every button inert (e.g. a read-only surface). */
   disabled?: boolean
-  /** Fix the bar to a window edge (normalised from `ToolbarConfig.sticky`; the
-   *  caller resolves `true` to `"bottom"`). */
+  /** Fix the bar to a window edge (`ToolbarConfig.sticky`). */
   sticky?: "top" | "bottom" | false
   /** Fade the bar out while the editing surface is unfocused (`ToolbarConfig.stickyVisibility`). */
-  stickyVisibility?: "consistent" | "dynamic"
+  stickyVisibility?: "always" | "focus"
   /** `"menu"` folds buttons that do not fit into a trailing menu instead of wrapping. */
   overflow?: "wrap" | "menu"
   /** Glyph for the overflow menu's button. */
@@ -58,9 +57,9 @@ export function Toolbar({
   const barRef = useRef<HTMLDivElement>(null)
   useFloatingWatchdog(barRef, sticky === "top")
 
-  // "dynamic" fades the bar out while nothing is focused, so it doesn't sit
+  // "focus" fades the bar out while nothing is focused, so it doesn't sit
   // over the content while the caret is elsewhere (e.g. scrolling to read).
-  const dynamicHidden = Boolean(sticky) && stickyVisibility === "dynamic" && !focused
+  const fadedOut = Boolean(sticky) && stickyVisibility === "focus" && !focused
 
   // `state.selection` never follows the caret into an editable table cell's
   // `contentEditable` DOM (see `extension.ts`'s mousedown handler), so a
@@ -77,7 +76,7 @@ export function Toolbar({
     sticky && styles.toolbarSticky,
     sticky === "top" && styles.toolbarStickyTop,
     sticky === "bottom" && styles.toolbarStickyBottom,
-    dynamicHidden && styles.toolbarStickyHidden,
+    fadedOut && styles.toolbarStickyHidden,
     menuMode && styles.toolbarOverflow,
   ]
     .filter(Boolean)
@@ -167,7 +166,7 @@ export function Toolbar({
       className={className}
       role="toolbar"
       aria-label="Formatting"
-      aria-hidden={dynamicHidden || undefined}
+      aria-hidden={fadedOut || undefined}
       style={stickyStyle}
     >
       {content}

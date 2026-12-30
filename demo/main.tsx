@@ -47,7 +47,7 @@ function scrollPreviewTo(target: string) {
   heading?.scrollIntoView()
 }
 
-/** `index.html` opens every link in a new tab; one within the page, such as a footnote, stays here. */
+/** `index.html` opens every link in a new tab; a footnote's stays here. */
 function stayOnPage(event: MouseEvent) {
   const link = (event.target as Element).closest('a[href^="#"]')
   link?.setAttribute("target", "_self")
@@ -63,8 +63,8 @@ function Demo() {
     document.documentElement.dataset.theme = dark ? "dark" : "light"
   }, [dark])
 
-  const toggleTask = ({ start, end, checked }: TaskToggleInfo) =>
-    setText((prev) => prev.slice(0, start) + (checked ? "[x]" : "[ ]") + prev.slice(end))
+  const toggleTask = ({ from, to, checked }: TaskToggleInfo) =>
+    setText((prev) => prev.slice(0, from) + (checked ? "[x]" : "[ ]") + prev.slice(to))
 
   return (
     <div className="page" data-mode={mode}>
@@ -112,7 +112,9 @@ function Demo() {
           onWikiLinkClick={(target) => {
             if (!editor.current?.scrollToHeading(target)) scrollPreviewTo(target)
           }}
-          onLinkClick={(href) => window.open(href, "_blank", "noopener")}
+          onLinkClick={(href) => {
+            if (!href.startsWith("#")) window.open(href, "_blank", "noopener")
+          }}
         />
       </main>
 

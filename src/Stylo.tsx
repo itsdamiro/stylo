@@ -5,6 +5,7 @@ import { LazyInPlaceView } from "./inplace/lazyInPlace"
 import { LazyPreview } from "./render/lazyPreview"
 import { SplitView } from "./SplitView"
 import styles from "./styles/stylo.module.css"
+import { resolveToolbarItems } from "./toolbar/config"
 import { StyloToolbar, stickyEdge } from "./toolbar/StyloToolbar"
 import { splitFrontmatter } from "./frontmatter"
 import { useStyloHandle } from "./useStyloHandle"
@@ -80,6 +81,7 @@ export const Stylo = forwardRef<StyloHandle, StyloProps>(function Stylo(
   useStyloHandle(ref, view, { embedSource, imageSource })
 
   const sticky = stickyEdge(toolbar)
+  const underlineKey = resolveToolbarItems(toolbar)?.includes("underline")
   const rootClass = [
     styles.root,
     sticky === "bottom" && styles.stickyToolbarRootBottom,
@@ -110,6 +112,7 @@ export const Stylo = forwardRef<StyloHandle, StyloProps>(function Stylo(
           value={value}
           onChange={onChange}
           readOnly={readOnly}
+          underlineKey={underlineKey}
           placeholder={placeholder}
           codeLanguages={codeLanguages}
           wikiLinkSource={wikiLinkSource}
@@ -127,6 +130,7 @@ export const Stylo = forwardRef<StyloHandle, StyloProps>(function Stylo(
           <LazyPreview
             value={value}
             onWikiLinkClick={onWikiLinkClick}
+            onLinkClick={onLinkClick}
             embedSource={embedSource}
             imageSource={imageSource}
             onResolveError={resolveError}
@@ -143,7 +147,9 @@ export const Stylo = forwardRef<StyloHandle, StyloProps>(function Stylo(
           value={value}
           onChange={onChange}
           onWikiLinkClick={onWikiLinkClick}
+          onLinkClick={onLinkClick}
           readOnly={readOnly}
+          underlineKey={underlineKey}
           placeholder={placeholder}
           codeLanguages={codeLanguages}
           wikiLinkSource={wikiLinkSource}
@@ -167,6 +173,7 @@ export const Stylo = forwardRef<StyloHandle, StyloProps>(function Stylo(
             value={value}
             onChange={onChange}
             readOnly={readOnly}
+            underlineKey={underlineKey}
             placeholder={placeholder}
             onWikiLinkClick={onWikiLinkClick}
             onLinkClick={onLinkClick}

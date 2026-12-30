@@ -99,7 +99,7 @@ inPlace={{
       {
         id: "comment",
         title: "Comment",
-        icon: <CommentIcon />, // or a stroke-path string, like the built-in rows
+        icon: <CommentIcon />, // an element that renders to an SVG
         when: "selection",
         readOnlySafe: true,
         run: (view) => openCommentBox(view.state.selection.main),
@@ -113,7 +113,7 @@ inPlace={{
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `id`                  | Stable identity; the row carries `data-menu-item="<id>"` for styling.                                                                                                                                                                |
 | `title`               | The label.                                                                                                                                                                                                                           |
-| `icon`                | A stroke-path string, or any element that renders to an SVG. An element is rendered once and copied as static markup: no state, no handlers.                                                                                         |
+| `icon`                | A React element that renders to an SVG. It is rendered once and copied as static markup: no state, no handlers.                                                                                                                      |
 | `run(view, { rect })` | Called with the live view (the latest render's closure), the selection as it was when the menu opened (a right-click on a word selects it first), and `rect`: the screen `DOMRect` of that selection, to anchor a popover beside it. |
 | `disabled`            | `(state) => boolean`, read each time the menu opens; the row is greyed.                                                                                                                                                              |
 | `when`                | `"selection"` (non-empty selection only), `"no-selection"`, or `"always"` (default).                                                                                                                                                 |
@@ -181,7 +181,7 @@ The bar also follows a text selection **inside an editable table cell** (`table:
 
 ### `inPlace.selectionBarItems`
 
-Optional. An ordered subset of `bold` / `italic` / `strike` / `code` / `link` / `wikilink` / `math` — the bar shows exactly these, in this order. Omit for all seven. Unknown ids are ignored; an empty or all-invalid list falls back to the default.
+Optional. An ordered subset of `bold` / `italic` / `strike` / `code` / `link` / `wikilink` / `math` — the bar shows exactly these, in this order. Omit for all seven. The type `SelectionBarItemId`, exported from the package entry, is those seven ids, so TypeScript rejects any other. In untyped code an unknown id is ignored, and an empty or all-invalid list falls back to the default.
 
 ```tsx
 inPlace={{ selectionUI: "bar", selectionBarItems: ["bold", "italic", "link"] }}

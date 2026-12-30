@@ -1,5 +1,6 @@
 import type { EditorView } from "@codemirror/view"
 import { handleCellShortcut } from "../toolbar/cell-inline"
+import { underlineKeyFacet } from "../toolbar/underline-key"
 
 /** What {@link handleTableKey} needs from `EditableTableWidget`, decoupled the
  *  same way `table-gizmos.ts` is — a small callback interface rather than a
@@ -41,7 +42,7 @@ export function handleTableKey(event: KeyboardEvent, view: EditorView, host: Tab
   if (!cell) return
   // Mod-b / Mod-i / Mod-k never reach CodeMirror's keymap from inside a
   // widget (`ignoreEvent`), so the widget applies them to the cell itself.
-  if (handleCellShortcut(event, cell)) {
+  if (handleCellShortcut(event, cell, view.state.facet(underlineKeyFacet))) {
     event.stopPropagation()
     return
   }

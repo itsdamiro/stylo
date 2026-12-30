@@ -97,7 +97,7 @@ const demoEmbedSource = (ref: string) => {
 }
 
 type StickyPick = "off" | "top" | "bottom"
-type StickyVisibilityPick = "consistent" | "dynamic"
+type StickyVisibilityPick = "always" | "focus"
 
 /** Merge the sticky position + visibility pickers into whichever toolbar preset is chosen. */
 function withSticky(
@@ -257,7 +257,7 @@ function App() {
   const toolbarConfig: boolean | ToolbarConfig =
     toolbar === "custom" ? { items: customItems } : TOOLBARS[toolbar]!
   const [stickyToolbar, setStickyToolbar] = useState<StickyPick>("off")
-  const [stickyVisibility, setStickyVisibility] = useState<StickyVisibilityPick>("consistent")
+  const [stickyVisibility, setStickyVisibility] = useState<StickyVisibilityPick>("always")
   const [frontmatter, setFrontmatter] = useState<"hidden" | "code">("hidden")
   const [tableEdit, setTableEdit] = useState<TableEditing>("cells")
   const [reveal, setReveal] = useState<RevealMode>("never")
@@ -392,8 +392,8 @@ function App() {
                 border: "1px solid var(--pg-border)",
               }}
             >
-              <option value="consistent">consistent</option>
-              <option value="dynamic">dynamic</option>
+              <option value="always">always</option>
+              <option value="focus">focus</option>
             </select>
           </label>
         )}

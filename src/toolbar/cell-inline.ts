@@ -53,12 +53,18 @@ const SHORTCUTS: Record<string, Build> = {
  * Handle a formatting shortcut (`Mod-b` / `Mod-i` / `Mod-u` / `Mod-k` /
  * `Mod-Shift-k`) typed inside `cell`. The widget calls this because
  * `ignoreEvent()` keeps such keydowns from ever reaching CodeMirror's keymap.
+ * With `underlineKey` false `Mod-u` changes nothing, but is still taken: the
+ * browser would otherwise underline the cell itself.
  */
-export function handleCellShortcut(event: KeyboardEvent, cell: HTMLElement): boolean {
+export function handleCellShortcut(
+  event: KeyboardEvent,
+  cell: HTMLElement,
+  underlineKey: boolean,
+): boolean {
   if (!(event.metaKey || event.ctrlKey) || event.altKey) return false
   const build = SHORTCUTS[event.shiftKey ? event.key.toUpperCase() : event.key.toLowerCase()]
   if (!build) return false
   event.preventDefault()
-  applyToCell(cell, build)
+  if (build !== underlineString || underlineKey) applyToCell(cell, build)
   return true
 }
