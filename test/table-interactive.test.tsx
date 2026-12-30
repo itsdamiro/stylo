@@ -4,14 +4,19 @@ import { EditorView } from "@codemirror/view"
 import { Stylo } from "../src/Stylo"
 import { tableField } from "../src/inplace/tables"
 import { BUILTIN_BY_ID } from "../src/toolbar/commands"
-import type { InPlaceConfig } from "../src/types"
+import type { InPlaceConfig, ToolbarConfig } from "../src/types"
 
 afterEach(() => {
   vi.useRealTimers()
   cleanup()
 })
 
-async function mount(value: string, inPlace?: InPlaceConfig, readOnly?: boolean) {
+async function mount(
+  value: string,
+  inPlace?: InPlaceConfig,
+  readOnly?: boolean,
+  toolbar?: ToolbarConfig,
+) {
   let latest = value
   const result = render(
     <Stylo
@@ -22,6 +27,7 @@ async function mount(value: string, inPlace?: InPlaceConfig, readOnly?: boolean)
       mode="in-place"
       inPlace={inPlace}
       readOnly={readOnly}
+      toolbar={toolbar}
     />,
   )
   await vi.waitFor(() => {
@@ -331,6 +337,22 @@ test("Mod-b typed inside a cell bolds the selection (widget shortcut path)", asy
 
   expect(cell.textContent).toBe("**1**")
   expect(view.state.doc.toString()).toContain("**1**")
+})
+
+test("Mod-u typed inside a cell underlines only while the button is on the bar", async () => {
+  const press = async (toolbar?: ToolbarConfig) => {
+    const { view } = await mount(T, { table: "cells" }, false, toolbar)
+    const cell = await focusCell(view, "tbody td", 0)
+    selectText(cell)
+    const init = { key: "u", metaKey: true, bubbles: true, cancelable: true }
+    const event = new KeyboardEvent("keydown", init)
+    cell.dispatchEvent(event)
+    // Taken either way: the browser would underline the cell's own DOM.
+    expect(event.defaultPrevented).toBe(true)
+    return cell.textContent
+  }
+  expect(await press({ items: ["underline"] })).toBe("<u>1</u>")
+  expect(await press()).toBe("1")
 })
 
 test("the link command wraps a cell selection as [text](url)", async () => {

@@ -12,7 +12,7 @@
  */
 
 import { ViewPlugin, type EditorView, type PluginValue, type ViewUpdate } from "@codemirror/view"
-import type { ToolbarCommandId } from "../types"
+import type { SelectionBarItemId } from "../types"
 import { activeTableCell } from "../toolbar/cell-inline"
 import { BUILTIN_BY_ID } from "../toolbar/commands"
 import { ICON_PATHS, iconSvg } from "../toolbar/icon-paths"
@@ -24,8 +24,8 @@ import { measureBarPlacement, type Placement } from "./selection-bar-position"
 
 class SelectionBar implements PluginValue {
   private bar: HTMLElement
-  private ids: ToolbarCommandId[]
-  private buttons = new Map<ToolbarCommandId, HTMLButtonElement>()
+  private ids: SelectionBarItemId[]
+  private buttons = new Map<SelectionBarItemId, HTMLButtonElement>()
   private linkMenu: ContextMenu
   // Scrolling detaches the bar from its selection — just dismiss it. It returns,
   // repositioned, on the next selection change.

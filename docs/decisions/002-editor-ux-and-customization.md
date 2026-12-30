@@ -237,3 +237,7 @@ The items below are split into what the **first release** commits to and what is
 - **`lucide-react` (or any icon package) as a dependency.** A package for ~12 glyphs is a cost on every consumer. Inline SVG paths plus the `icons` override prop cover it.
 - **CSS-in-JS (styled-components / Emotion).** Runtime injection, SSR hydration friction, and an added dependency, for no gain over static CSS Modules.
 - **Shipping the full shadcn/ui token set** (`--card`, `--popover`, `--muted`, `--destructive`, `--input`, …). More surface than the editor chrome needs; the exposed token list is deliberately held to seven.
+
+## Amendment (2026-12-31): the names and types settled before 1.0
+
+[ADR-020](./020-public-api-before-1-0.md) changes three things described above: `toolbar.sticky` is `"top"`, `"bottom"` or `false` (no `true`), `toolbar.stickyVisibility` is `"always"` or `"focus"` (it was `"consistent"` or `"dynamic"`), and `Mod-u` underlines only while the `underline` button is on the bar.

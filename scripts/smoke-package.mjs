@@ -7,7 +7,7 @@
  * Catches what the in-repo checks cannot: a broken `exports` map, a missing or
  * malformed `.d.ts`, an accidental hard dependency, or a React-19-only type in
  * the published types — the consumer is pinned to `@types/react@18` to keep the
- * `>=18` peer range honest (folds in the old "react18 .d.ts" concern).
+ * `^18 || ^19` peer range honest (folds in the old "react18 .d.ts" concern).
  *
  * A second consumer overrides `katex`, as a host does to patch it, and fails
  * unless the engine and the stylesheet in the built app are both that version

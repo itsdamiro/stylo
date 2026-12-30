@@ -4,6 +4,7 @@ import { search, searchKeymap } from "@codemirror/search"
 import { EditorState, type Extension, Prec } from "@codemirror/state"
 import { EditorView, keymap, placeholder as placeholderExt } from "@codemirror/view"
 import { markdownKeymap } from "../toolbar/keymap"
+import { underlineKeyFacet } from "../toolbar/underline-key"
 import { tableKeymap, tableRealign } from "../toolbar/table"
 import type { CodeLanguages, ResolveErrorInfo, TagSource, WikiLinkSource } from "../types"
 import { styloHighlighting } from "./highlight"
@@ -68,6 +69,7 @@ const dropUserEdits = EditorState.changeFilter.of(
 /** Extensions that depend on props and are swapped via a compartment on change. */
 export function dynamicConfig(opts: {
   readOnly: boolean
+  underlineKey: boolean
   placeholder?: string
   save?: (value: string) => void
 }): Extension {
@@ -75,6 +77,7 @@ export function dynamicConfig(opts: {
     EditorState.readOnly.of(opts.readOnly),
     EditorView.editable.of(!opts.readOnly),
     opts.readOnly ? dropUserEdits : [],
+    underlineKeyFacet.of(opts.underlineKey),
     opts.placeholder ? placeholderExt(opts.placeholder) : [],
     opts.save ? saveHandler.of(opts.save) : [],
   ]

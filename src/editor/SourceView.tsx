@@ -16,6 +16,8 @@ export interface SourceViewProps {
   value: string
   onChange: (next: string) => void
   readOnly?: boolean
+  /** `Mod-u` underlines: the `underline` button is on the bar. */
+  underlineKey?: boolean
   placeholder?: string
   /** Fenced-code grammars, forwarded to the Markdown language. Read once. */
   codeLanguages?: CodeLanguages
@@ -40,6 +42,7 @@ export function SourceView({
   value,
   onChange,
   readOnly,
+  underlineKey,
   placeholder,
   codeLanguages,
   wikiLinkSource,
@@ -74,6 +77,7 @@ export function SourceView({
     value,
     onChange,
     readOnly,
+    underlineKey,
     placeholder,
     codeLanguages,
     wikiLinkSource,

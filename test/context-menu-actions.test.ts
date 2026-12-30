@@ -362,10 +362,11 @@ test("resolveContextMenu maps the prop shapes", () => {
   expect(resolveContextMenu({ groups: [] }).groups).toContain("clipboard") // empty → default
 })
 
-test("resolveSelectionBarItems keeps known inline ids in order, drops the rest", () => {
+test("resolveSelectionBarItems keeps the ids that work, in order, and skips others from untyped code", () => {
   expect(resolveSelectionBarItems()).toHaveLength(7)
   expect(resolveSelectionBarItems(["math", "bold"])).toEqual(["math", "bold"])
-  expect(resolveSelectionBarItems(["h1", "table"])).toHaveLength(7) // none valid → default
+  expect(resolveSelectionBarItems(["h1", "bold"] as never)).toEqual(["bold"])
+  expect(resolveSelectionBarItems(["h1", "table"] as never)).toHaveLength(7) // none valid → default
 })
 
 test("commands that can't apply where the caret sits are greyed, not removed", () => {

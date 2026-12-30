@@ -89,7 +89,7 @@ export const BUILTIN_COMMANDS: ToolbarCommand[] = [
   {
     // Markdown has no underline. This inserts a raw `<u>…</u>` HTML pair, which
     // renders wherever the host renders inline HTML. Not in the default bar —
-    // add `"underline"` to `toolbar.items` to show it.
+    // add `"underline"` to `toolbar.items` to show it, which also turns `Mod-u` on.
     id: "underline" as ToolbarCommandId,
     title: "Underline",
     run: (view) => runInlineInCell(view, underlineString) || toggleUnderline(view),

@@ -25,3 +25,4 @@ Records 001 to 012 were written as journal entries and moved here by record 013 
 | [017](017-images-beyond-a-line-of-their-own.md)  | Images in a sentence, a list item or a quote, and a width the host chooses | Accepted |
 | [018](018-preview-libraries-external.md)         | KaTeX and the remark/rehype libraries stay out of the bundle               | Accepted |
 | [019](019-live-demo-page.md)                     | A live demo page, built from this repository, on GitHub Pages              | Accepted |
+| [020](020-public-api-before-1-0.md)              | Settle the public API before 1.0                                           | Accepted |

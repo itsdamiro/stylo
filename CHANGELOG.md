@@ -4,6 +4,26 @@ Notable changes to Stylo. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
 [Semantic Versioning](https://semver.org/) from 1.0.0 onward.
 
+## [Unreleased]
+
+Changes to names and types, made now because after 1.0 each would need a major version. Why, and what else was weighed: [ADR-020](./docs/decisions/020-public-api-before-1-0.md).
+
+### Changed
+
+These may need an edit in your app. TypeScript points at each one except the first, `Mod-u` and the React range.
+
+- **`onLinkClick` now also handles normal links in `preview` and in `split`'s preview pane.** With the prop, a click calls it and Stylo does not navigate; before, the link opened by itself and the prop was never called there. If you already pass it, make sure it opens the link. Clicks with a modifier key, middle clicks and footnote links stay with the browser. Without the prop nothing changes. See [Opening links](./docs/wiki/reference/props.md#opening-links).
+- **`onTaskToggle` reports `from` and `to`** instead of `start` and `end`. The positions are the same.
+- **`toolbar.stickyVisibility` is `"always"` or `"focus"`** instead of `"consistent"` or `"dynamic"`.
+- **`inPlace.selectionBarItems` accepts only the seven ids that work,** as the new exported type `SelectionBarItemId`. The others were already ignored.
+- **`Mod-u` underlines only while the `underline` button is on the bar.** It writes `<u>`, which `preview` shows as text. Without the button the key is CodeMirror's undo selection.
+- **The peer range for `react` and `react-dom` is `^18.0.0 || ^19.0.0`,** no longer `>=18`. React 18 and 19 work as before.
+
+### Removed
+
+- **`toolbar.sticky: true`.** Write `"bottom"`, which is what it meant.
+- **A string as `icon` in `inPlace.contextMenu.items`.** Pass an element that renders an SVG. A string of path data such as `"M2 2l8 8"` becomes `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 2l8 8" /></svg>`, with one `<path>` for each part between `|`. The type is `ReactElement`, so `null`, `false` and a value typed `ReactNode` are rejected too; use `undefined` for no icon.
+
 ## [0.27.0] - 2026-12-30
 
 ### Added

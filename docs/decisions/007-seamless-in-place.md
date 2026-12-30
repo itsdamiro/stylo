@@ -13,7 +13,7 @@ tags: [type/decision, status/accepted, project/stylo, topic/architecture]
 
 > **Summary.** A new `inPlace.reveal: "never"` mode hides Markdown markers on every line, including the caret's, and edits at marker boundaries are handled by explicit rules, so the text no longer reflows under the reader. Revealing the active line, as Obsidian does, moves the click target out from under the pointer. It amends ADR 004 rule 3, departs from Obsidian on purpose, and makes more of the canvas depend on atomic ranges, where rich-text editors collect their bugs.
 
-- **Status:** Accepted — staged rollout behind `inPlace.reveal`. The default stays `"caret"` (the [ADR-004](./004-in-place-decoration-canvas.md) behaviour) until every stage below lands and is dogfooded; then it flips to `"never"`. Amends ADR-004 rule 3 ("cursor reveal").
+- **Status:** Accepted — staged rollout behind `inPlace.reveal`. Stages 1 to 5 have landed; stage 6, making `"never"` the default, is off (see the [amendment of 2026-12-31](#amendment-2026-12-31-caret-stays-the-default)). The default stays `"caret"` (the [ADR-004](./004-in-place-decoration-canvas.md) behaviour). Amends ADR-004 rule 3 ("cursor reveal").
 - **Date:** 2026-09-03
 - **Deciders:** damiro, Grace
 
@@ -170,3 +170,11 @@ Each stage is shippable and testable on its own; the default stays `"caret"` thr
 - **Hide markers with zero-width CSS instead of `Decoration.replace`.** Leaves the characters in the DOM, breaking CodeMirror's position mapping (it would count them) — the exact failure this ADR is trying to remove.
 - **Flip `reveal: "never"` on immediately, no stages.** Ships broken boundary-editing to every consumer before the rules exist. Staged behind the flag instead, mirroring how ADR-004 staged its own default flip.
 - **A per-construct reveal toggle** (`reveal: { emphasis: "never", links: "caret" }`). More surface than the problem needs; a single mode is enough until evidence says otherwise.
+
+## Amendment (2026-12-31): `"caret"` stays the default
+
+Stage 6 is off. `inPlace.reveal` keeps `"caret"` as its default, in 1.0 as well, and `"never"` stays available as an option with everything stages 1 to 5 built for it.
+
+The owner decided this on 2026-12-30, while reviewing the public API for 1.0 ([ADR-020](./020-public-api-before-1-0.md)). With every marker hidden, a person who opens the editor sees no sign of how a link or bold text is made or changed: "options are hidden and user will need to study the interface first. when nothing is obviously seen, users would assume the options is not there." The marker under the caret is that sign.
+
+This gives up the calmer canvas of `"never"` for a host that does not ask for it, and keeps the cost described under Context: a line still reflows when the caret enters it. It becomes worth another look if the canvas gains a visible way to find those options without the markers. After 1.0 a new default would need a major version.

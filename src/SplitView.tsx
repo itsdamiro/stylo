@@ -20,7 +20,10 @@ export interface SplitViewProps {
   value: string
   onChange: (next: string) => void
   onWikiLinkClick?: (target: string) => void
+  onLinkClick?: (href: string) => void
   readOnly?: boolean
+  /** `Mod-u` underlines: the `underline` button is on the bar. */
+  underlineKey?: boolean
   placeholder?: string
   codeLanguages?: CodeLanguages
   wikiLinkSource?: WikiLinkSource
@@ -51,7 +54,9 @@ export function SplitView({
   value,
   onChange,
   onWikiLinkClick,
+  onLinkClick,
   readOnly,
+  underlineKey,
   placeholder,
   codeLanguages,
   wikiLinkSource,
@@ -109,6 +114,7 @@ export function SplitView({
           value={value}
           onChange={onChange}
           readOnly={readOnly}
+          underlineKey={underlineKey}
           placeholder={placeholder}
           codeLanguages={codeLanguages}
           wikiLinkSource={wikiLinkSource}
@@ -125,6 +131,7 @@ export function SplitView({
           <LazyPreview
             value={value}
             onWikiLinkClick={onWikiLinkClick}
+            onLinkClick={onLinkClick}
             embedSource={embedSource}
             imageSource={imageSource}
             onResolveError={onResolveError}

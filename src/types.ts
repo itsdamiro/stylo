@@ -20,6 +20,7 @@ export type {
   InPlaceDecorationToggles,
   TableEditing,
   RevealMode,
+  SelectionBarItemId,
   SelectionUI,
   MenuGroupId,
   ContextMenuConfig,

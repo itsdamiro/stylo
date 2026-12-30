@@ -26,17 +26,17 @@ export type CodeLanguages =
 
 /**
  * Reported by `onTaskToggle` when a `preview` task-list checkbox is clicked.
- * `start`/`end` are raw offsets into `value` bracketing the `[ ]` / `[x]`
- * marker itself (`end - start === 3`); splice in the new marker text to apply
- * the toggle: `value.slice(0, start) + (checked ? "[x]" : "[ ]") +
- * value.slice(end)`. `checked` is the box's new state, not its state before
+ * `from`/`to` are raw offsets into `value` bracketing the `[ ]` / `[x]`
+ * marker itself (`to - from === 3`); splice in the new marker text to apply
+ * the toggle: `value.slice(0, from) + (checked ? "[x]" : "[ ]") +
+ * value.slice(to)`. `checked` is the box's new state, not its state before
  * the click.
  */
 export interface TaskToggleInfo {
   /** Offset of the marker's opening `[` in `value`. */
-  start: number
+  from: number
   /** Offset just past the marker's closing `]` in `value`. */
-  end: number
+  to: number
   /** The checkbox's new state. */
   checked: boolean
 }

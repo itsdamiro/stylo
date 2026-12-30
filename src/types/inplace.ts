@@ -1,6 +1,6 @@
 import type { EditorState } from "@codemirror/state"
 import type { EditorView } from "@codemirror/view"
-import type { ReactNode } from "react"
+import type { ReactElement } from "react"
 import type { ToolbarCommandId } from "./toolbar"
 
 /**
@@ -37,8 +37,7 @@ export type TableEditing = "source" | "cells"
  * caret is on its line. `"caret"` (default) reveals them for editing and
  * re-hides them on the way out — Obsidian's Live Preview. `"never"` keeps every
  * inline marker hidden at all times; formatting is changed through the toolbar,
- * the right-click menu, shortcuts, and autoformat-on-type instead. See ADR-007;
- * `"never"` is being rolled out in stages.
+ * the right-click menu, shortcuts, and autoformat-on-type instead. See ADR-007.
  */
 export type RevealMode = "caret" | "never"
 
@@ -52,6 +51,12 @@ export type RevealMode = "caret" | "never"
  * acts on the selection.
  */
 export type SelectionUI = "menu" | "bar" | "none"
+
+/** The buttons the floating selection bar can show. */
+export type SelectionBarItemId = Extract<
+  ToolbarCommandId,
+  "bold" | "italic" | "strike" | "code" | "link" | "wikilink" | "math"
+>
 
 /**
  * The right-click menu's top-level groups. `link` is the internal / external
@@ -75,11 +80,10 @@ export interface ContextMenuItem {
   /** The row's label. */
   title: string
   /**
-   * A leading glyph: stroke-path data like the built-in rows (`|` separates
-   * paths), or any element that renders to an SVG. An element is rendered once
+   * A leading glyph: any element that renders to an SVG. It is rendered once
    * and copied as static markup, so it cannot hold state or handlers.
    */
-  icon?: string | ReactNode
+  icon?: ReactElement
   run: (view: EditorView, info: { rect: DOMRect }) => void
   /** Greyed and not selectable while true. Read each time the menu opens. */
   disabled?: (state: EditorState) => boolean
@@ -168,10 +172,9 @@ export interface InPlaceConfig {
   selectionUI?: SelectionUI
   /**
    * Which buttons the floating selection bar shows (`selectionUI: "bar"`), in
-   * order. Any of `bold` / `italic` / `strike` / `code` / `link` / `wikilink` /
-   * `math`. Omit for all seven. Read once, at mount.
+   * order. Omit for all seven. Read once, at mount.
    */
-  selectionBarItems?: ToolbarCommandId[]
+  selectionBarItems?: SelectionBarItemId[]
   /**
    * Marks to draw inside a rendered table's cells (either `table` mode, and a
    * read-only document), where a host's `Decoration.mark` cannot reach. Called with the state whenever the document

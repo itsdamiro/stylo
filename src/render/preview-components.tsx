@@ -10,6 +10,7 @@ import type {
 import { CodeBlock } from "./CodeBlock"
 import { Embed } from "./Embed"
 import { HostImage } from "./HostImage"
+import { previewLinkClick } from "./preview-link"
 import { enableLeadingCheckbox, makeToggleHandler } from "./taskCheckbox"
 
 export interface PreviewComponentsOptions {
@@ -18,6 +19,8 @@ export interface PreviewComponentsOptions {
    *  `value` (which changes every keystroke and would defeat memoizing it). */
   valueRef: { current: string }
   onWikiLinkClick?: (target: string) => void
+  /** The host's `onLinkClick`, read at click time like `valueRef`, for the same reason. */
+  linkClickRef: { current: ((href: string) => void) | undefined }
   embedSource?: EmbedSource
   imageSource?: ImageSource
   onResolveError?: (error: unknown, info: ResolveErrorInfo) => void
@@ -69,12 +72,13 @@ function imageOrChildren(
 
 /**
  * Builds `react-markdown`'s `components` map for `Preview`: the wikilink
- * click handler on `a`, the embed slots on `div` / `span`, the task-checkbox
+ * and link click handlers on `a`, the embed slots on `div` / `span`, the task-checkbox
  * wiring on `li`, the table wrapper, and fenced-code highlighting.
  */
 export function buildPreviewComponents({
   valueRef,
   onWikiLinkClick,
+  linkClickRef,
   embedSource,
   imageSource,
   onResolveError,
@@ -99,7 +103,7 @@ export function buildPreviewComponents({
         )
       }
       return (
-        <a {...rest} rel="noreferrer">
+        <a {...rest} rel="noreferrer" onClick={(e) => previewLinkClick(e, linkClickRef.current)}>
           {children}
         </a>
       )

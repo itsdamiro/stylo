@@ -30,7 +30,7 @@ A formatting bar sits above every editing surface — `source`, `in-place`, and 
 | `false`                       | No bar.                                                                                     |
 | `{ items: [...] }`            | Exactly those items, in that order.                                                         |
 | `{ items, render }`           | …with the rendered bar wrapped or replaced.                                                 |
-| `{ items, sticky }`           | …fixed to the window bottom, above the keyboard. See [On touch](#on-touch).                 |
+| `{ items, sticky }`           | …fixed to the `"top"` or `"bottom"` of the window. See [On touch](#on-touch).               |
 | `{ items, overflow: "menu" }` | …one row that folds what does not fit into a `⋯` menu. See [Overflow menu](#overflow-menu). |
 
 `items` is a list of built-in command ids with `"|"` for a separator, and — mixed in anywhere — [custom item](#custom-items) objects. Unknown ids are skipped.
@@ -105,7 +105,7 @@ toolbar={{
 <Stylo value={doc} onChange={setDoc} toolbar={{ sticky: "top" }} />
 ```
 
-`sticky` pins the bar to an edge instead of wherever `<Stylo>` sits in the document flow. `true` is an alias for `"bottom"`. Off by default: edge-relative positioning is right for a full-screen editor and wrong for a small embedded field (a comment box, a form), so turn it on deliberately rather than it firing from a device check. Combine it with your own responsive check (`toolbar={{ sticky: isMobileViewport && "bottom" }}`) if you only want it below a breakpoint.
+`sticky` pins the bar to an edge instead of wherever `<Stylo>` sits in the document flow. Off by default (`false`): edge-relative positioning is right for a full-screen editor and wrong for a small embedded field (a comment box, a form), so turn it on deliberately rather than it firing from a device check. Combine it with your own responsive check (`toolbar={{ sticky: isMobileViewport && "bottom" }}`) if you only want it below a breakpoint.
 
 Both positions drop the bar from wrapping to a single horizontally-scrolling row and grow each button to a 40px touch target. Only one sticky instance is meant to be on screen at once — two `<Stylo>` editors both set to `sticky` would stack their bars at the same edge.
 
@@ -137,39 +137,39 @@ It also runs a `requestAnimationFrame` loop that continuously re-asserts its `tr
 ### `stickyVisibility` — fade it out when nothing is focused
 
 ```tsx
-<Stylo value={doc} onChange={setDoc} toolbar={{ sticky: "top", stickyVisibility: "dynamic" }} />
+<Stylo value={doc} onChange={setDoc} toolbar={{ sticky: "top", stickyVisibility: "focus" }} />
 ```
 
-Optional, defaults to `"consistent"` (always visible whenever `sticky` is set). `"dynamic"` fades the bar out — `opacity`, not removed from the DOM — while the editing surface is unfocused, and back in the moment it gains focus, so it doesn't sit over the content while you're scrolling to read rather than edit. Ignored when `sticky` is off.
+Optional, defaults to `"always"` (visible whenever `sticky` is set). `"focus"` fades the bar out — `opacity`, not removed from the DOM — while the editing surface is unfocused, and back in the moment it gains focus, so it doesn't sit over the content while you're scrolling to read rather than edit. Ignored when `sticky` is off.
 
 The context menu and the table's structural menu are reachable on touch too — a long-press opens them, the same as a right-click. See [in-place config · On touch](./in-place-config.md#on-touch).
 
 ## Command ids
 
-| Id              | Action                                                   | Shortcut                |
-| --------------- | -------------------------------------------------------- | ----------------------- |
-| `undo` / `redo` | History                                                  | `Mod-z` / `Mod-Shift-z` |
-| `save`          | Call the `onSave` prop with the document                 | `Mod-s`                 |
-| `search`        | Open the find / replace panel — _not in the default bar_ | `Mod-f`                 |
-| `h1` `h2` `h3`  | Set / swap / clear an ATX heading                        | `Mod-Alt-1..3`          |
-| `body`          | Strip any heading prefix — back to a paragraph           | —                       |
-| `bold`          | Wrap in `**…**`                                          | `Mod-b`                 |
-| `italic`        | Wrap in `*…*`                                            | `Mod-i`                 |
-| `strike`        | Wrap in `~~…~~`                                          | —                       |
-| `underline`     | Wrap in `<u>…</u>` (raw HTML) — _not in the default bar_ | `Mod-u`                 |
-| `code`          | Wrap in `` `…` ``                                        | —                       |
-| `codeBlock`     | Fence the selected lines in ` ``` `                      | —                       |
-| `link`          | `[text](url)`, or unlink                                 | `Mod-k`                 |
-| `wikilink`      | `[[target]]`, or unwrap to the label                     | `Mod-Shift-k`           |
-| `quote`         | Toggle a `>` line prefix                                 | —                       |
-| `bulletList`    | Toggle a `-` line prefix                                 | —                       |
-| `orderedList`   | Toggle a `1.` `2.` `3.` line prefix                      | —                       |
-| `task`          | Toggle a `- [ ]` line prefix                             | —                       |
-| `hr`            | Insert / remove a `---` divider                          | —                       |
-| `frontmatter`   | Wrap the doc top in `---`, or unwrap                     | —                       |
-| `table`         | Insert a starter pipe table                              | —                       |
-| `math`          | Wrap in `$…$`                                            | —                       |
-| `mathBlock`     | Fence the selected lines in `$$`                         | —                       |
+| Id              | Action                                                   | Shortcut                            |
+| --------------- | -------------------------------------------------------- | ----------------------------------- |
+| `undo` / `redo` | History                                                  | `Mod-z` / `Mod-Shift-z`             |
+| `save`          | Call the `onSave` prop with the document                 | `Mod-s`                             |
+| `search`        | Open the find / replace panel — _not in the default bar_ | `Mod-f`                             |
+| `h1` `h2` `h3`  | Set / swap / clear an ATX heading                        | `Mod-Alt-1..3`                      |
+| `body`          | Strip any heading prefix — back to a paragraph           | —                                   |
+| `bold`          | Wrap in `**…**`                                          | `Mod-b`                             |
+| `italic`        | Wrap in `*…*`                                            | `Mod-i`                             |
+| `strike`        | Wrap in `~~…~~`                                          | —                                   |
+| `underline`     | Wrap in `<u>…</u>` (raw HTML) — _not in the default bar_ | `Mod-u`, with the button on the bar |
+| `code`          | Wrap in `` `…` ``                                        | —                                   |
+| `codeBlock`     | Fence the selected lines in ` ``` `                      | —                                   |
+| `link`          | `[text](url)`, or unlink                                 | `Mod-k`                             |
+| `wikilink`      | `[[target]]`, or unwrap to the label                     | `Mod-Shift-k`                       |
+| `quote`         | Toggle a `>` line prefix                                 | —                                   |
+| `bulletList`    | Toggle a `-` line prefix                                 | —                                   |
+| `orderedList`   | Toggle a `1.` `2.` `3.` line prefix                      | —                                   |
+| `task`          | Toggle a `- [ ]` line prefix                             | —                                   |
+| `hr`            | Insert / remove a `---` divider                          | —                                   |
+| `frontmatter`   | Wrap the doc top in `---`, or unwrap                     | —                                   |
+| `table`         | Insert a starter pipe table                              | —                                   |
+| `math`          | Wrap in `$…$`                                            | —                                   |
+| `mathBlock`     | Fence the selected lines in `$$`                         | —                                   |
 
 The default bar shows every id above **except `save`, `search`, `underline`, and `body`**, grouped by kind: history · headings · inline text (with `link` and `wikilink`) · the three list markers · block structure (`quote` `hr` `frontmatter` `table`) · code and math.
 
@@ -177,9 +177,9 @@ The default bar shows every id above **except `save`, `search`, `underline`, and
 
 `search` is opt-in only as a button — the find / replace panel (`@codemirror/search`) is always active, and `Mod-f` opens it on every editing surface (`source`, `split`, `in-place`) whether or not the bar is mounted. `Mod-g` / `Mod-Shift-g` step through matches, `Mod-Alt-g` replaces, `Escape` closes. `preview` has no editor, so nothing happens there. Add `"search"` to `items` if you want a visible button as well — it shows pressed (`aria-pressed`, `data-active`) while the panel is open, the same convention as every other toggle button. It's also just another id in the palette `<StyloToolbarSettings>` offers, so a host letting end users customise their own bar needs no extra wiring to make find/replace one of the choices — see [the toolbar customizer](./toolbar-settings.md).
 
-`underline` is opt-in for a different reason: Markdown has no underline, so the command writes a raw `<u>…</u>` HTML pair. That renders underlined wherever the consuming app renders inline HTML (Obsidian, GitHub, anything running `rehype-raw` or similar). Stylo's own bundled `preview` does **not** enable raw HTML, so `<u>` tags there show through as text — enable it only if your render path handles inline HTML. `Mod-u` is bound on every editing surface (like the other inline shortcuts) whether or not the button is shown.
+`underline` is opt-in for a different reason: Markdown has no underline, so the command writes a raw `<u>…</u>` HTML pair. That renders underlined wherever the consuming app renders inline HTML (Obsidian, GitHub, anything running `rehype-raw` or similar). Stylo's own bundled `preview` does **not** enable raw HTML, so `<u>` tags there show through as text — enable it only if your render path handles inline HTML. For the same reason `Mod-u` underlines only while `"underline"` is in `toolbar.items`, and it follows a change to that list live. Without the button the key keeps CodeMirror's own meaning, undo selection, and in an editable table cell it does nothing.
 
-`Mod` is `Cmd` on macOS and `Ctrl` elsewhere. The shortcuts are bound on the CodeMirror surface whether or not the visible bar is mounted; `toolbar={false}` does not remove them.
+`Mod` is `Cmd` on macOS and `Ctrl` elsewhere. The shortcuts are bound on the CodeMirror surface whether or not the visible bar is mounted; `toolbar={false}` does not remove them. `Mod-u` is the exception (see `underline` above).
 
 ### Context-aware buttons
 

@@ -49,7 +49,7 @@ flowchart LR
   CM -->|onChange transaction| V
   V -->|same string| PIPE
   PIPE --> PREVIEW
-  PREVIEW -->|onWikiLinkClick target| Host
+  PREVIEW -->|onWikiLinkClick target, onLinkClick href| Host
 ```
 
 The source surface and the preview never talk to each other. Both derive from the same string; the host owns that string.
@@ -83,6 +83,6 @@ Internal UI is styled with CSS Modules compiled to a single `dist/styles.css`; c
 ## What Stylo does not own
 
 - **Backend persistence.** The host holds the string and decides when to save (deferred `autoSave` hook, or `onSave`).
-- **Navigation.** `onWikiLinkClick` hands the target back to the host; Stylo has no router and no vault index.
+- **Navigation.** `onWikiLinkClick` hands a wikilink's target back to the host, and `onLinkClick` a normal link's address; Stylo has no router and no vault index.
 - **Brand colors.** Stylo ships scoped CSS and a design-token surface; the theme palette is inherited from the host.
 - **KaTeX stylesheet.** Stylo's CSS is KaTeX-font-free; the consumer imports `@damiro/stylo/katex.css` (or KaTeX's own CSS) once. See [ADR-003](../../decisions/003-katex-math-rendering.md).

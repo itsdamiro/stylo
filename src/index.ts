@@ -15,6 +15,7 @@ export type {
   MenuGroupId,
   ResolveErrorInfo,
   RevealMode,
+  SelectionBarItemId,
   SelectionUI,
   StyloHandle,
   StyloMode,

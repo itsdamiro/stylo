@@ -144,7 +144,7 @@
   background: var(--stylo-border);
 }
 
-/* `toolbar={{ sticky: "top" | "bottom" | true }}` — pins the bar to an edge
+/* `toolbar={{ sticky: "top" | "bottom" }}` — pins the bar to an edge
    instead of wherever `<Stylo>` sits on the page. One row, no wrapping: it
    scrolls horizontally instead, and its buttons grow to a comfortable touch
    size. Shared by both edges; `.toolbarStickyTop` / `.toolbarStickyBottom`
@@ -320,7 +320,7 @@
   background: var(--stylo-border);
 }
 
-/* `stickyVisibility: "dynamic"` — faded out while nothing is focused. */
+/* `stickyVisibility: "focus"` — faded out while nothing is focused. */
 .toolbarStickyHidden {
   opacity: 0;
   pointer-events: none;

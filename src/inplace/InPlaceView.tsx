@@ -28,6 +28,8 @@ export interface InPlaceViewProps {
   value: string
   onChange: (next: string) => void
   readOnly?: boolean
+  /** `Mod-u` underlines: the `underline` button is on the bar. */
+  underlineKey?: boolean
   placeholder?: string
   onWikiLinkClick?: (target: string) => void
   /** Fired by the link editor's "Open link" action. */
@@ -74,6 +76,7 @@ export function InPlaceView({
   value,
   onChange,
   readOnly,
+  underlineKey,
   placeholder,
   onWikiLinkClick,
   onLinkClick,
@@ -145,6 +148,7 @@ export function InPlaceView({
     value,
     onChange,
     readOnly,
+    underlineKey,
     placeholder,
     extensions,
     codeLanguages,

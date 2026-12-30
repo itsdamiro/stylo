@@ -39,8 +39,11 @@ export interface StyloProps {
   /** Invoked when a `[[wikilink]]` is activated in the preview or in-place canvas. */
   onWikiLinkClick?: (target: string) => void
   /**
-   * Invoked by the in-place link editor's "Open link" action with the link's
-   * `href`. Stylo does not navigate on its own.
+   * Opens a normal `[text](url)` link, given its `href`: from a click in `preview`
+   * (and `split`'s preview pane) and from the in-place canvas's "Open link" action.
+   * With it Stylo does not navigate. Without it a `preview` link opens as the browser
+   * opens any link, and the canvas offers no "Open link". A click with a modifier key,
+   * a middle click and a footnote's links stay with the browser.
    */
   onLinkClick?: (href: string) => void
   /** Configures the in-place canvas (ADR-005). Applied when it mounts. */

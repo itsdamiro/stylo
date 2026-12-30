@@ -12,6 +12,8 @@ export interface UseCodeMirrorOptions {
   value: string
   onChange: (next: string) => void
   readOnly?: boolean
+  /** `Mod-u` underlines: the `underline` button is on the bar. Reactive. */
+  underlineKey?: boolean
   placeholder?: string
   /** Called with the doc string on `Mod-s`; suppresses the browser dialog when set. */
   onSave?: (value: string) => void
@@ -49,6 +51,7 @@ export function useCodeMirror({
   value,
   onChange,
   readOnly = false,
+  underlineKey = false,
   placeholder,
   onSave,
   onViewChange,
@@ -105,7 +108,12 @@ export function useCodeMirror({
         extensions: [
           baseExtensions(codeLanguages, wikiLinkSource, resolveErrorFn, tagSource),
           dynamic.current.of(
-            dynamicConfig({ readOnly, placeholder, save: hasSave ? saveFn : undefined }),
+            dynamicConfig({
+              readOnly,
+              underlineKey,
+              placeholder,
+              save: hasSave ? saveFn : undefined,
+            }),
           ),
           Prec.high(keymap.of([{ key: "Mod-s", run: runSave }])),
           ...(extensions ?? []),
@@ -154,10 +162,10 @@ export function useCodeMirror({
   useEffect(() => {
     viewRef.current?.dispatch({
       effects: dynamic.current.reconfigure(
-        dynamicConfig({ readOnly, placeholder, save: hasSave ? saveFn : undefined }),
+        dynamicConfig({ readOnly, underlineKey, placeholder, save: hasSave ? saveFn : undefined }),
       ),
     })
-  }, [readOnly, placeholder, hasSave, saveFn])
+  }, [readOnly, underlineKey, placeholder, hasSave, saveFn])
 
   // Reconfigure host extensions in place; the view, its selection, history and
   // scroll are untouched.
