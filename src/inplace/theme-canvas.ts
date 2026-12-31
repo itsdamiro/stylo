@@ -68,6 +68,7 @@ export const canvasTheme = {
 
   ".cm-inplace-strong": { fontWeight: "700" },
   ".cm-inplace-em": { fontStyle: "italic" },
+  ".cm-inplace-underline": { textDecoration: "underline" },
   ".cm-inplace-strike": { textDecoration: "line-through" },
   ".cm-inplace-code": {
     fontFamily: MONO,

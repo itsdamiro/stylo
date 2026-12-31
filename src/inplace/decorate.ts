@@ -39,6 +39,7 @@ export function buildDecorations(view: EditorView): InPlaceDecorations {
   const toggles = view.state.facet(inPlaceConfigFacet)
   const ctx = {
     doc,
+    visible: { from: 0, to: 0 },
     revealed,
     caretRevealed,
     out,
@@ -49,6 +50,7 @@ export function buildDecorations(view: EditorView): InPlaceDecorations {
   }
 
   for (const range of view.visibleRanges) {
+    ctx.visible = range
     tree.iterate({
       from: range.from,
       to: range.to,

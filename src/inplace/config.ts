@@ -111,6 +111,7 @@ export const DEFAULT_MENU_GROUPS: MenuGroupId[] = [
 export const DEFAULT_SELECTION_BAR_ITEMS: SelectionBarItemId[] = [
   "bold",
   "italic",
+  "underline",
   "strike",
   "code",
   "link",

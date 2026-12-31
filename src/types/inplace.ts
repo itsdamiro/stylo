@@ -55,7 +55,7 @@ export type SelectionUI = "menu" | "bar" | "none"
 /** The buttons the floating selection bar can show. */
 export type SelectionBarItemId = Extract<
   ToolbarCommandId,
-  "bold" | "italic" | "strike" | "code" | "link" | "wikilink" | "math"
+  "bold" | "italic" | "underline" | "strike" | "code" | "link" | "wikilink" | "math"
 >
 
 /**
@@ -172,7 +172,8 @@ export interface InPlaceConfig {
   selectionUI?: SelectionUI
   /**
    * Which buttons the floating selection bar shows (`selectionUI: "bar"`), in
-   * order. Omit for all seven. Read once, at mount.
+   * order. Omit for all eight, `underline` only while it is in `toolbar.items`.
+   * Read once, at mount.
    */
   selectionBarItems?: SelectionBarItemId[]
   /**

@@ -17,6 +17,7 @@ import type { MenuGroupId } from "../types"
 import { activeTableCell } from "../toolbar/cell-inline"
 import { fencedCodeActive } from "../toolbar/fence"
 import { ICON_PATHS } from "../toolbar/icon-paths"
+import { underlineKeyFacet } from "../toolbar/underline-key"
 import { menuGroupsFacet, selectionUIFacet } from "./config"
 import { codeBlockRow } from "./code-block-row"
 import type { MenuRow } from "./context-menu"
@@ -55,13 +56,18 @@ export function cellHasSelection(view: EditorView): boolean {
 }
 
 /**
- * Bold / Italic / Strikethrough, then inline code + inline math. In a table
+ * Bold / Italic / Underline (while the host offers it) / Strikethrough, then inline code + inline math. In a table
  * cell math stays a plain wrap toggle (`FORMAT_CODE_IDS`); on the canvas it is
  * the `mathRow` field instead, so an existing `$…$` / `$$…$$` span can be
  * rewritten in place — the parallel of the link rows.
  */
 const formatGroup = (view: EditorView, inCell = false): MenuRow[] => [
-  ...actions(view, FORMAT_MARK_IDS, false, inCell),
+  ...actions(
+    view,
+    FORMAT_MARK_IDS.filter((id) => id !== "underline" || view.state.facet(underlineKeyFacet)),
+    false,
+    inCell,
+  ),
   "separator",
   ...(inCell
     ? actions(view, FORMAT_CODE_IDS, false, true)

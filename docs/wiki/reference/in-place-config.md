@@ -33,7 +33,7 @@ Every key is optional and defaults to `true`.
 | Key              | Turns off                                                            |
 | ---------------- | -------------------------------------------------------------------- |
 | `headings`       | ATX heading sizing and `#` hiding                                    |
-| `emphasis`       | bold / italic / strikethrough / inline-code styling                  |
+| `emphasis`       | bold / italic / underline / strikethrough / inline-code styling      |
 | `links`          | `[text](url)` collapse to the link text                              |
 | `wikilinks`      | `[[target\|label]]` collapse to the label                            |
 | `math`           | `$…$` and `$$…$$` KaTeX widgets                                      |
@@ -57,26 +57,26 @@ How the caret entering a table behaves. Optional, defaults to `"source"`.
 | `"source"` | The rendered `<table>` reveals its aligned pipe source under the caret — Tab / Shift-Tab / Enter walk the cells, widths and the delimiter rebuild live. `↓` from the line above (`↑` from the line below) steps onto that source rather than skipping the table. Obsidian's _Source mode_.                                                                                                                                                                                                                                                                                                                        |
 | `"cells"`  | The rendered `<table>` stays on screen with `contenteditable` cells. Typing rewrites the matching Markdown, re-aligned on every keystroke. `↓` / `↑` from the surrounding lines move into the first / last cell; inside, arrow keys walk the grid — `↓` `↑` down the column, `←` `→` across at the text edge — and step back out past the first or last row. Tab / Enter also move between cells, past the last cell adds a row. Hovering the table shows an edge `+` to append a column or row; right-click (or long-press on touch) a cell for insert, delete, and column alignment. Obsidian's _Live Preview_. |
 
-Either way a rendered cell shows inline formatting — `**bold**`, `*em*`, `~~strike~~`, `` `code` ``, `[links]`, `[[wikilinks]]`, `$math$`. In `"source"` mode the whole table reveals its pipe source when the caret lands on it; in `"cells"` mode each cell swaps to its raw Markdown **while it has focus** and re-renders on blur, so you edit the source in place. With a cell focused the toolbar's inline buttons and their shortcuts (`Mod-b`, `Mod-i`, `Mod-k`, `Mod-Shift-k`) wrap the cell's selection; `codeBlock` / `mathBlock` degrade to inline `` `code` `` / `$math$` there. Specified in [ADR-006](../../decisions/006-interactive-table-editing.md).
+Either way a rendered cell shows inline formatting — `**bold**`, `*em*`, `~~strike~~`, `<u>underline</u>`, `` `code` ``, `[links]`, `[[wikilinks]]`, `$math$`. In `"source"` mode the whole table reveals its pipe source when the caret lands on it; in `"cells"` mode each cell swaps to its raw Markdown **while it has focus** and re-renders on blur, so you edit the source in place. With a cell focused the toolbar's inline buttons and their shortcuts (`Mod-b`, `Mod-i`, `Mod-u` with its button on the bar, `Mod-k`, `Mod-Shift-k`) wrap the cell's selection; `codeBlock` / `mathBlock` degrade to inline `` `code` `` / `$math$` there. Specified in [ADR-006](../../decisions/006-interactive-table-editing.md).
 
 ## `inPlace.contextMenu`
 
 Optional, defaults to `true`. A right-click inside the canvas opens Stylo's own menu instead of the browser's. It has **one shape everywhere** (Obsidian's layout), so nothing jumps around:
 
-| Row                    | Opens                                                                                                                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Add link**           | A `[[target]]` field. Prefilled + **Remove link** and labelled **Edit link** when the caret is in one.                                                                             |
-| **Add external link**  | A `[text](url)` field. Prefilled + **Open link** (fires `onLinkClick`; absent without it) + **Remove link**, labelled **Edit external link**, when the caret is in one.            |
-| **Format** ›           | Bold · Italic · Strikethrough · Inline code · a **Math** field (LaTeX for `$…$` / one-line `$$…$$`; prefilled + **Remove math**, labelled **Edit math**, when the caret is in one) |
-| **Paragraph** ›        | Bulleted / Numbered / Task list · Heading 1–3 · **Body** (strip the heading) · Blockquote                                                                                          |
-| **Insert** ›           | Table · Divider · Code block · Block math · Frontmatter — **greyed unless the line is empty**                                                                                      |
-| **Cut / Copy / Paste** | Clipboard                                                                                                                                                                          |
+| Row                    | Opens                                                                                                                                                                                                                                         |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Add link**           | A `[[target]]` field. Prefilled + **Remove link** and labelled **Edit link** when the caret is in one.                                                                                                                                        |
+| **Add external link**  | A `[text](url)` field. Prefilled + **Open link** (fires `onLinkClick`; absent without it) + **Remove link**, labelled **Edit external link**, when the caret is in one.                                                                       |
+| **Format** ›           | Bold · Italic · Underline (while [`toolbar.items`](./toolbar.md) has it) · Strikethrough · Inline code · a **Math** field (LaTeX for `$…$` / one-line `$$…$$`; prefilled + **Remove math**, labelled **Edit math**, when the caret is in one) |
+| **Paragraph** ›        | Bulleted / Numbered / Task list · Heading 1–3 · **Body** (strip the heading) · Blockquote                                                                                                                                                     |
+| **Insert** ›           | Table · Divider · Code block · Block math · Frontmatter — **greyed unless the line is empty**                                                                                                                                                 |
+| **Cut / Copy / Paste** | Clipboard                                                                                                                                                                                                                                     |
 
 A right-click with no selection first **selects the word under the pointer**, so the menu acts on that word. Items that can't produce valid Markdown where the caret sits are shown greyed. On a **blank line** the whole **Format** group is disabled and **Insert** is the live one (they swap on a line with text); on a bare caret with no word, the marks are disabled too. Inside an inline `` `code` `` / `$math$` span every other mark is disabled. Under `selectionUI: "bar"` or `"none"` the link rows and **Format** are dropped from the menu (they live on the floating bar or the toolbar); **Paragraph** and **Insert** always stay.
 
 A right-click in an **editable table cell** opens the table's own structural menu (insert / delete row and column, align); on a word — or over an existing selection — it also carries a **Format** group and clipboard, so one menu covers the table and the text. Like the canvas, a right-click on a word with nothing selected selects that word first. A right-click **inside a fenced code block** replaces the menu with a **Language** field (edits the ` ```lang ` info string) and **Remove code block**, plus clipboard. A right-click on a **rendered thematic break** (`---` / `***` shown as an `<hr>` under `reveal: "never"`) offers **Remove divider** and clipboard — there is nothing to edit in a rule, so removal is the only action; Backspace or Delete on the rule does the same. A right-click outside the text area gets the browser's own menu. Set `contextMenu: false` to keep the browser menu everywhere.
 
-A right-click with no selection first checks whether the pointer is inside a marked run. For an inline mark — `**bold**`, `*italic*`, `~~strike~~`, `` `code` `` — it selects the run's text, so a toggle covers the whole phrase. For a `[label](url)` link or `[[Page|label]]` wikilink it selects the **entire construct**, so **Bold** / **Italic** / **Strike** wrap the link (`**[label](url)**`) rather than dropping marks inside the label, and **Edit link** still targets it. The same applies inside an editable table cell.
+A right-click with no selection first checks whether the pointer is inside a marked run. For an inline mark — `**bold**`, `*italic*`, `<u>underline</u>`, `~~strike~~`, `` `code` `` — it selects the run's text, so a toggle covers the whole phrase. For a `[label](url)` link or `[[Page|label]]` wikilink it selects the **entire construct**, so **Bold** / **Italic** / **Strike** wrap the link (`**[label](url)**`) rather than dropping marks inside the label, and **Edit link** still targets it. The same applies inside an editable table cell.
 
 ### Picking and ordering the groups
 
@@ -167,11 +167,11 @@ The long-press path is unit-tested; the gesture has not yet been through a hands
 
 Optional, defaults to `"menu"`. Picks the affordance a non-empty text selection gets. Only one applies at a time, so the same buttons never appear twice.
 
-| Value    | A selection gets                                                                                                                           |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `"menu"` | The inline-mark group inside the right-click menu (bold / italic / strike / code, Link and Wikilink fields, inline math). No floating bar. |
-| `"bar"`  | A floating bar above the selection with those same inline-mark buttons; the right-click menu drops its inline group.                       |
-| `"none"` | Neither — the main toolbar is the only formatting surface.                                                                                 |
+| Value    | A selection gets                                                                                                                                       |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `"menu"` | The inline-mark group inside the right-click menu (bold / italic / underline / strike / code, Link and Wikilink fields, inline math). No floating bar. |
+| `"bar"`  | A floating bar above the selection with those same inline-mark buttons; the right-click menu drops its inline group.                                   |
+| `"none"` | Neither — the main toolbar is the only formatting surface.                                                                                             |
 
 The main editor toolbar is independent of this setting: it is always present unless hidden through the `toolbar` prop, and it always acts on the current selection.
 
@@ -181,7 +181,7 @@ The bar also follows a text selection **inside an editable table cell** (`table:
 
 ### `inPlace.selectionBarItems`
 
-Optional. An ordered subset of `bold` / `italic` / `strike` / `code` / `link` / `wikilink` / `math` — the bar shows exactly these, in this order. Omit for all seven. The type `SelectionBarItemId`, exported from the package entry, is those seven ids, so TypeScript rejects any other. In untyped code an unknown id is ignored, and an empty or all-invalid list falls back to the default.
+Optional. An ordered subset of `bold` / `italic` / `underline` / `strike` / `code` / `link` / `wikilink` / `math` — the bar shows exactly these, in this order. Omit for all eight, with `underline` only while [`toolbar.items`](./toolbar.md) has it. The type `SelectionBarItemId`, exported from the package entry, is those eight ids, so TypeScript rejects any other. In untyped code an unknown id is ignored, and an empty or all-invalid list falls back to the default.
 
 ```tsx
 inPlace={{ selectionUI: "bar", selectionBarItems: ["bold", "italic", "link"] }}

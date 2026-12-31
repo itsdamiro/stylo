@@ -19,6 +19,7 @@ import { buildPreviewComponents } from "./preview-components"
 import { remarkCallout } from "./remark-callout"
 import { remarkEmbed } from "./remark-embed"
 import { remarkImage } from "./remark-image"
+import { remarkUnderline } from "./remark-underline"
 import { remarkWikilink } from "./remark-wikilink"
 
 // `trust` is named, not left to KaTeX's default, at every KaTeX call: a missing
@@ -93,6 +94,7 @@ export function Preview({
       ...(imageSource ? [remarkImage] : []),
       remarkWikilink,
       remarkCallout,
+      remarkUnderline,
     ],
     [embedSource, imageSource, softBreaks],
   )

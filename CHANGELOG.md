@@ -4,6 +4,23 @@ Notable changes to Stylo. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the project follows
 [Semantic Versioning](https://semver.org/) from 1.0.0 onward.
 
+## [Unreleased]
+
+Why, and what else was weighed: [ADR-021](./docs/decisions/021-draw-underline.md).
+
+### Added
+
+- **Underline is drawn.** A `<u>…</u>` pair, which the `underline` command writes, now shows as underlined text in `preview`, in `split` and on the in-place canvas, table cells included. The tags hide on the canvas as `**` does. No other HTML is let through, and a `<u>` with attributes stays text. A document that shows a bare `<u>…</u>` as text on purpose needs backticks around it, or a backslash before each tag.
+
+### Changed
+
+- **`underline` is on the default toolbar,** after `italic`, and with it in the right-click **Format** menu and on the selection bar, and `Mod-u` works. If your app shows the text with a renderer that does not draw `<u>` (GitHub drops it), pass `toolbar.items` without `"underline"`: that turns off all four. `SelectionBarItemId` gains `"underline"`.
+
+### Fixed
+
+- **`underline` with the caret in a word** underlines the word, as bold does. It used to write the word "text" into the middle of it.
+- **`underline` toggles off** a selection of several lines, or one that holds an underlined word. It used to add another pair on each press.
+
 ## [0.28.0] - 2026-12-31
 
 Changes to names and types, made now because after 1.0 each would need a major version. Why, and what else was weighed: [ADR-020](./docs/decisions/020-public-api-before-1-0.md).

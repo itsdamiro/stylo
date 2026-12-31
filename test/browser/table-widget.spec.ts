@@ -69,7 +69,7 @@ test.describe("editable table widget (table=cells)", () => {
 test("Mod-u in a cell, with no underline button on the bar, leaves the cell alone", async ({
   page,
 }) => {
-  await openFixture(page, { doc: "table", table: "cells" })
+  await openFixture(page, { doc: "table", table: "cells", toolbar: "0" })
   const cell = page.locator(".cm-inplace-tcell", { hasText: "paint" })
   await cell.dblclick()
   await page.keyboard.press("ControlOrMeta+u")

@@ -27,7 +27,7 @@ import "katex/dist/katex.min.css"
  *   ?sticky=top|bottom                    (default none)
  *   ?toolbar=0                            (default on)
  *   ?theme=dark                           (default light)
- *   ?doc=basic|math|code|rule|table|long|embed|embedtight|image|imagefull|imageedge|imagewide|imageinline|imageinlinewide|wikilinks|links|tasks (default basic)
+ *   ?doc=basic|math|code|rule|table|long|embed|embedtight|image|imagefull|imageedge|imagewide|imageinline|imageinlinewide|wikilinks|links|tasks|underline (default basic)
  *                                         (every onWikiLinkClick target is pushed to window.__wikiClicks, every
  *                                         onLinkClick href to window.__linkClicks)
  *   ?wikilinks=1                          (canned wikiLinkSource; default off)
@@ -170,6 +170,17 @@ const DOCS: Record<string, string> = {
     "See [the docs](https://example.com/docs) and $x$ here.",
     "",
     "Plain words.",
+  ].join("\n"),
+  underline: [
+    "Some <u>marked words</u> here.",
+    "",
+    "Plain words.",
+    "",
+    "| Note |",
+    "| ---- |",
+    "| a <u>cell</u> b |",
+    "",
+    "The end.",
   ].join("\n"),
   links: ["See [the docs](/fixture.html?doc=basic) and a note[^1].", "", "[^1]: The note."].join(
     "\n",

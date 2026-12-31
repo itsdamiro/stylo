@@ -63,3 +63,7 @@ There are no aliases for the old spellings. All of it ships in one 0.x release, 
 - **A separate prop for `preview` links.** No host would see a change it did not ask for, but the same event would have two names. Becomes right if a host needs the two surfaces to differ.
 - **Send every click to `onLinkClick`, modified ones too.** A host could then not tell Cmd-click from a click, because the prop receives only the address. Becomes right if the prop ever receives the event.
 - **Remove the `underline` command.** Its output shows only where the host renders inline HTML, but some hosts do, and they put the button on the bar on purpose.
+
+## Amendment (2026-12-31): the underline button is on by default
+
+[ADR-021](./021-draw-underline.md) draws `<u>…</u>` and adds `underline` to the default bar and to `SelectionBarItemId`, which now has eight ids. The rule in decision 7 stands: `Mod-u` underlines only while the button is on the bar, so by default it does.

@@ -351,8 +351,8 @@ test("Mod-u typed inside a cell underlines only while the button is on the bar",
     expect(event.defaultPrevented).toBe(true)
     return cell.textContent
   }
-  expect(await press({ items: ["underline"] })).toBe("<u>1</u>")
-  expect(await press()).toBe("1")
+  expect(await press()).toBe("<u>1</u>")
+  expect(await press({ items: ["bold"] })).toBe("1")
 })
 
 test("the link command wraps a cell selection as [text](url)", async () => {

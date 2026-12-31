@@ -1,5 +1,5 @@
 export { linkAtIn, linkPartsIn, linkString } from "./link-ops"
-export { underlineAtIn, underlineString } from "./underline-ops"
+export { underlineAtIn, underlineOp, underlineString } from "./underline-ops"
 export { wikiLinkAtIn, wikiLinkPartsIn, wikiLinkString } from "./wikilink-ops"
 
 /** Regex-escape a literal so it can be spliced into a pattern. */
@@ -67,7 +67,7 @@ const WORD_CHAR = /[\p{L}\p{N}_]/u
 
 /** The maximal run of {@link WORD_CHAR} touching `pos` in `text`, or `null`
  *  when `pos` sits on whitespace or punctuation. */
-function wordAt(text: string, pos: number): { from: number; to: number } | null {
+export function wordAt(text: string, pos: number): { from: number; to: number } | null {
   let from = pos
   let to = pos
   while (from > 0 && WORD_CHAR.test(text[from - 1]!)) from--

@@ -787,6 +787,34 @@ test("underline wraps the selection in <u>…</u> and toggles back off", () => {
   expect(view.state.doc.toString()).toBe("hello world")
 })
 
+test("underline with a bare caret takes the word it is in, and gives it back", () => {
+  const view = mkView("one word two", 6)
+  BUILTIN_BY_ID.underline!.run(view)
+  expect(view.state.doc.toString()).toBe("one <u>word</u> two")
+  BUILTIN_BY_ID.underline!.run(view)
+  expect(view.state.doc.toString()).toBe("one word two")
+})
+
+test.each([
+  ["two lines", "one\ntwo", "<u>one\ntwo</u>"],
+  ["two paragraphs", "one\n\ntwo", "<u>one\n\ntwo</u>"],
+  ["a phrase that holds an underlined word", "a <u>b</u> c", "<u>a <u>b</u> c</u>"],
+])("underline over %s shows pressed and toggles back off", (_name, doc, underlined) => {
+  const view = mkView(doc, 0, doc.length)
+  BUILTIN_BY_ID.underline!.run(view)
+  expect(view.state.doc.toString()).toBe(underlined)
+  expect(BUILTIN_BY_ID.underline!.isActive!(view.state)).toBe(true)
+  BUILTIN_BY_ID.underline!.run(view)
+  expect(view.state.doc.toString()).toBe(doc)
+})
+
+test("underline does not reach past a blank line for its other tag", () => {
+  for (const head of [4, 9]) {
+    const view = mkView("<u>one\n\ntwo</u>", head)
+    expect(BUILTIN_BY_ID.underline!.isActive!(view.state)).toBe(false)
+  }
+})
+
 test("underlineActive reports the pressed state", () => {
   const view = mkView("a <u>marked</u> word", 6) // inside "marked"
   expect(BUILTIN_BY_ID.underline!.isActive!(view.state)).toBe(true)
@@ -830,7 +858,12 @@ describe("Mod-u underlines only while the underline button is on the bar", () =>
     expect(press()).toBe("<u>hello</u> world")
   })
 
-  const WITHOUT = [undefined, false, { items: ["bold"] } satisfies ToolbarConfig]
+  test("with the default bar, which has the button", async () => {
+    const { press } = await open()
+    expect(press()).toBe("<u>hello</u> world")
+  })
+
+  const WITHOUT = [false, { items: ["bold"] } satisfies ToolbarConfig]
   const MODES = ["source", "split", "in-place"] as const
   test.each(MODES.flatMap((mode) => WITHOUT.map((toolbar) => ({ mode, toolbar }))))(
     "without it the key undoes the selection, as CodeMirror binds it: %j",
@@ -849,8 +882,9 @@ describe("Mod-u underlines only while the underline button is on the bar", () =>
   })
 })
 
-test("underline ships as a command, bound to Mod-u, but is not in the default bar", () => {
+test("underline ships as a command, bound to Mod-u, after italic in the default bar", () => {
   expect(BUILTIN_BY_ID.underline).toBeDefined()
   expect(BUILTIN_BY_ID.underline!.keys).toEqual(["Mod-u"])
-  expect(DEFAULT_TOOLBAR_ITEMS).not.toContain("underline")
+  const at = DEFAULT_TOOLBAR_ITEMS.indexOf("underline")
+  expect(DEFAULT_TOOLBAR_ITEMS.slice(at - 1, at + 2)).toEqual(["italic", "underline", "strike"])
 })

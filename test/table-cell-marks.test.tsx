@@ -55,6 +55,20 @@ test("a mark spanning rendered and plain text wraps each run", () => {
   expect(marked(cell).join("")).toBe("a b")
 })
 
+test("a mark on the letter u is not lost in the tags of an underline", () => {
+  // raw `<u>u</u> u`: the letters are raw 3 and 9
+  const inside = paint("<u>u</u> u", [mark(3, 4)])
+  expect(marked(inside)).toEqual(["u"])
+  expect(inside.querySelector("u .hl")).not.toBeNull()
+  const outside = paint("<u>u</u> u", [mark(9, 10)])
+  expect(marked(outside)).toEqual(["u"])
+  expect(outside.querySelector("u .hl")).toBeNull()
+  // a letter that grows when lower-cased moves nothing
+  expect(marked(paint("İİİİ <u>word</u> x", [mark(8, 12)]))).toEqual(["word"])
+  // and where the text after the tags could be found inside the closing one
+  expect(marked(paint("<U>a</U>u", [mark(8, 9)]))).toEqual(["u"])
+})
+
 test("an escaped pipe counts as one character", () => {
   // raw `a\|b c`: "b c" is raw 3–6
   const cell = paint("a\\|b c", [mark(3, 6)])

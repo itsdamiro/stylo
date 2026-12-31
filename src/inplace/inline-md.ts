@@ -1,11 +1,12 @@
 import katex from "katex"
+import { underlineSpans } from "../toolbar/underline-ops"
 import { WIKILINK_PATTERN } from "../wikilink"
 import { INLINE_MATH } from "./math"
 
 /**
  * Render a single line of inline Markdown to DOM nodes — the subset that can
  * appear in a table cell: `` `code` ``, `$math$`, `[[wiki]]`, `[text](url)`,
- * `***both***`, `**bold**`, `*em*`, `~~strike~~`. Block constructs are out of
+ * `***both***`, `**bold**`, `*em*`, `~~strike~~`, `<u>underline</u>`. Block constructs are out of
  * scope (a cell is one line). Reuses the `.cm-inplace-*` classes so cell text
  * matches the rest of the canvas, and tags wikilinks with `data-stylo-wikilink`
  * so the existing delegated click handler picks them up.
@@ -28,8 +29,20 @@ export function renderInline(text: string, embeds = false): DocumentFragment {
 const EMBED_RE = /!\[\[[^\]\n]+?\]\]/
 
 interface Rule {
-  re: RegExp
+  re: { exec(text: string): RegExpMatchArray | null }
   build: (m: RegExpMatchArray, embeds: boolean) => Node
+}
+
+/** The first outermost `<u>…</u>` with something in it. Not a pattern: a pair can hold another. */
+const UNDERLINE: Rule["re"] = {
+  exec(text) {
+    const spans = underlineSpans(text).filter((s) => s.inner)
+    if (!spans.length) return null
+    const span = spans.reduce((a, b) => (b.from < a.from ? b : a))
+    return Object.assign([text.slice(span.from, span.to), span.inner] as [string, string], {
+      index: span.from,
+    })
+  },
 }
 
 const RULES: Rule[] = [
@@ -78,6 +91,10 @@ const RULES: Rule[] = [
   {
     re: /~~([^\n]+?)~~/,
     build: (m, embeds) => el("span", "cm-inplace-strike", inlineFrag(m[1]!, embeds)),
+  },
+  {
+    re: UNDERLINE,
+    build: (m, embeds) => el("u", "cm-inplace-underline", inlineFrag(m[1]!, embeds)),
   },
   {
     re: /(?<!\*)\*(?!\*|\s)([^\n]+?)(?<!\s)\*(?!\*)/,

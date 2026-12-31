@@ -2,7 +2,7 @@
 
 Click into this paragraph and the `#` in front of the title hides. Click the title and it comes back, because the text underneath is plain Markdown. Everything here can be edited, so change what you like.
 
-Text can be **bold**, _italic_, ~~struck out~~ or `code`. Select a few words to get a small bar with the same commands, or right-click (press and hold on a phone) for the full menu.
+Text can be **bold**, _italic_, <u>underlined</u>, ~~struck out~~ or `code`. Select a few words to get a small bar with the same commands, or right-click (press and hold on a phone) for the full menu.
 
 ## Math
 

@@ -1,6 +1,6 @@
 /**
  * A floating inline-formatting bar that follows a non-empty selection in the
- * in-place canvas, Notion style. Inline marks only — bold, italic,
+ * in-place canvas, Notion style. Inline marks only — bold, italic, underline,
  * strikethrough, inline code, link, wikilink, inline math; block and insert
  * actions live on the right-click menu.
  *
@@ -16,7 +16,8 @@ import type { SelectionBarItemId } from "../types"
 import { activeTableCell } from "../toolbar/cell-inline"
 import { BUILTIN_BY_ID } from "../toolbar/commands"
 import { ICON_PATHS, iconSvg } from "../toolbar/icon-paths"
-import { selectionBarItemsFacet } from "./config"
+import { underlineKeyFacet } from "../toolbar/underline-key"
+import { DEFAULT_SELECTION_BAR_ITEMS, selectionBarItemsFacet } from "./config"
 import { createContextMenu, type ContextMenu } from "./context-menu"
 import { linkRow, wikiLinkRow } from "./link-row"
 import { hideOnReadOnly, menuOpenField } from "./menu-open"
@@ -79,6 +80,7 @@ class SelectionBar implements PluginValue {
       this.buttons.set(id, b)
       this.bar.appendChild(b)
     }
+    this.offerUnderline()
     // Inside `.cm-editor` so the `inPlaceTheme` rules and `--stylo-*` tokens
     // reach it; the bar is `position: fixed`, positioned against the viewport.
     view.dom.appendChild(this.bar)
@@ -88,8 +90,17 @@ class SelectionBar implements PluginValue {
     doc.addEventListener("selectionchange", this.onSelectionChange)
   }
 
+  /** The default buttons follow `toolbar.items`; a host's own list shows what it lists. */
+  private offerUnderline() {
+    const offered =
+      this.ids !== DEFAULT_SELECTION_BAR_ITEMS || this.view.state.facet(underlineKeyFacet)
+    this.buttons.get("underline")?.style.setProperty("display", offered ? "" : "none")
+  }
+
   update(u: ViewUpdate) {
     hideOnReadOnly(u, this.linkMenu)
+    if (u.startState.facet(underlineKeyFacet) !== u.state.facet(underlineKeyFacet))
+      this.offerUnderline()
     // Not `geometryChanged` — scrolling dismisses the bar (see `onScroll`)
     // rather than re-chasing the selection.
     const menuToggled =

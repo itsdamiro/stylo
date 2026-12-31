@@ -3,6 +3,7 @@ import { Decoration } from "@codemirror/view"
 import type { SyntaxNodeRef } from "@lezer/common"
 import type { ResolvedToggles } from "./config"
 import { INLINE, decorateInlineMark, decorateLink } from "./nodes-inline"
+import { decorateUnderlines } from "./underline"
 import {
   decorateBlockquote,
   decorateCode,
@@ -17,6 +18,8 @@ const SETEXT = /^SetextHeading([12])$/
 
 export interface NodeCtx {
   doc: Text
+  /** The visible range being walked. A node can reach far beyond it. */
+  visible: { from: number; to: number }
   revealed: Set<number>
   /** Lines the caret actually touches. Equals `revealed` except under
    *  `reveal: "never"`, where `revealed` is empty but this is not — a few
@@ -91,6 +94,7 @@ function decorateSetext(node: SyntaxNodeRef, ctx: NodeCtx, level: string): boole
 /** Decorate one syntax node. Returns `false` to stop descent, `undefined` to continue. */
 export function decorateNode(node: SyntaxNodeRef, ctx: NodeCtx): boolean | undefined {
   if (node.to <= ctx.fmEnd) return false
+  decorateUnderlines(node, ctx)
 
   const heading = HEADING.exec(node.name)
   if (heading) return decorateHeading(node, ctx, heading[1]!)
