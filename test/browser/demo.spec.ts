@@ -122,12 +122,20 @@ test("a click on the tour's ordinary link in place shows its Markdown", async ({
   expect(await opened(page)).toEqual([])
 })
 
-test("Cmd / Ctrl+U writes no tags, as the demo has no underline button", async ({ page }) => {
+test("Cmd / Ctrl+U underlines a word, and no tag shows once the caret has left", async ({
+  page,
+}) => {
   await open(page)
   const title = page.locator(".cm-line").first()
-  await title.dblclick()
+  await title.getByText("A Markdown file").dblclick({ position: { x: 60, y: 10 } })
   await page.keyboard.press("ControlOrMeta+u")
-  await expect(page.locator(".cm-content")).not.toContainText("<u>")
+  await expect(title.locator(".cm-inplace-underline")).toHaveText("Markdown")
+  await page.keyboard.press("ArrowDown") // drops the selection
+  await page.keyboard.press("ArrowDown")
+  await expect(title).toHaveText("A Markdown file you can edit")
+  await mode(page, "Preview")
+  await expect(page.locator(".stylo h1 u")).toHaveText("Markdown")
+  await expect(page.locator(".stylo p u")).toHaveText("underlined")
 })
 
 test("`[[` and a letter suggest the tour's headings", async ({ page }) => {

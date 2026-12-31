@@ -9,26 +9,28 @@
  * front of the word is handled the same way (`x**bold**`, never `**xbold**`).
  *
  * Scope: the paired-mark inline constructs whose *both* delimiters are hidden —
- * strong / emphasis / strikethrough / inline code. Links and wikilinks keep a
+ * strong / emphasis / strikethrough / underline / inline code. Links and wikilinks keep a
  * directly editable label, so typing at a label edge is left alone.
  */
 
 import { syntaxTree } from "@codemirror/language"
-import { EditorState, type Extension } from "@codemirror/state"
+import { EditorState, type Extension, type Text } from "@codemirror/state"
 import { markersHidden, wrapAt } from "./wrap-at"
 import type { Tree } from "./scan"
 import { fromTableWidget } from "./table-widget"
+import { underlineTagAt } from "./underline"
 
-/** The paired inline-mark nodes `decorate.ts` hides (both delimiters). */
+/** The paired inline-mark nodes `decorate.ts` hides (both delimiters); `<u>` has no node of its own. */
 const MARK_NODES = new Set(["EmphasisMark", "CodeMark", "StrikethroughMark"])
 
-/** Slide across an unbroken run of inline-mark nodes from `pos` in `dir`. */
-function skipMarks(tree: Tree, pos: number, dir: -1 | 1): number {
+/** Slide across an unbroken run of inline marks from `pos` in `dir`. */
+function skipMarks(tree: Tree, doc: Text, pos: number, dir: -1 | 1): number {
   let p = pos
   for (;;) {
     const node = tree.resolveInner(p, dir)
-    if (!MARK_NODES.has(node.name) || node.from >= node.to) return p
-    const next = dir < 0 ? node.from : node.to
+    const mark = MARK_NODES.has(node.name) ? node : underlineTagAt(node, doc)
+    if (!mark || mark.from >= mark.to) return p
+    const next = dir < 0 ? mark.from : mark.to
     if (next === p) return p
     p = next
   }
@@ -44,8 +46,8 @@ function associatedPos(state: EditorState, pos: number): number {
   const w = wrapAt(state, pos, true)
   if (!w) return pos
   const tree = syntaxTree(state)
-  if (pos === w.contentTo) return skipMarks(tree, pos, 1)
-  if (pos === w.contentFrom) return skipMarks(tree, pos, -1)
+  if (pos === w.contentTo) return skipMarks(tree, state.doc, pos, 1)
+  if (pos === w.contentFrom) return skipMarks(tree, state.doc, pos, -1)
   return pos
 }
 

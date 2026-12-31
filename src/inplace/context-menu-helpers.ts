@@ -17,7 +17,7 @@ export const iconFor = (id: ToolbarCommandId): string | undefined =>
   id === "h1" || id === "h2" || id === "h3" ? ICON_PATHS.heading : ICON_PATHS[id]
 
 /** Obsidian's three grouped submenus, adapted to the commands Stylo has. */
-export const FORMAT_MARK_IDS: ToolbarCommandId[] = ["bold", "italic", "strike"]
+export const FORMAT_MARK_IDS: ToolbarCommandId[] = ["bold", "italic", "underline", "strike"]
 export const FORMAT_CODE_IDS: ToolbarCommandId[] = ["code", "math"]
 export const PARA_LIST_IDS: ToolbarCommandId[] = ["bulletList", "orderedList", "task"]
 export const PARA_HEADING_IDS: ToolbarCommandId[] = ["h1", "h2", "h3"]

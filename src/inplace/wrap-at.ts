@@ -11,6 +11,7 @@ import type { SyntaxNode } from "@lezer/common"
 import { WIKILINK_PATTERN } from "../wikilink"
 import { inPlaceConfigFacet, revealModeFacet } from "./config"
 import { revealedLines } from "./reveal"
+import { underlinePairs } from "./underline"
 
 /** Paired-marker inline nodes whose markers `decorate.ts` hides. */
 const WRAP: Record<string, { markType: string; toggle: "emphasis" | "code" }> = {
@@ -25,7 +26,7 @@ export interface Wrap {
   to: number
   contentFrom: number
   contentTo: number
-  /** `"mark"` — a paired inline mark (`**`, `*`, `~~`, `` ` ``); `"link"` — a
+  /** `"mark"` — a paired inline mark (`**`, `*`, `~~`, `` ` ``, `<u>`); `"link"` — a
    *  link or wikilink, whose label is not itself a Markdown context, so a
    *  right-click formats the *whole* construct rather than the label. */
   kind: "mark" | "link"
@@ -39,7 +40,7 @@ export function markersHidden(state: EditorState, lineNumber: number): boolean {
 /**
  * The hidden-marker inline construct enclosing `pos`, or `null`. With
  * `emphasisOnly`, only the paired-mark constructs whose *both* delimiters are
- * hidden count (strong / emphasis / strike / inline code) — links and wikilinks
+ * hidden count (strong / emphasis / strike / underline / inline code) — links and wikilinks
  * keep a directly editable label, so their edges are not boundary-escaped.
  *
  * By default the construct's markers must be hidden right now (boundary editing
@@ -60,6 +61,22 @@ export function wrapAt(
 
   for (const bias of [-1, 1] as const) {
     for (let node: SyntaxNode | null = tree.resolveInner(pos, bias); node; node = node.parent) {
+      const pair =
+        toggles.emphasis &&
+        // An edge counts from its own side only, as `resolveInner` treats a node's.
+        underlinePairs(node, state.doc).find(({ open, close }) =>
+          bias < 0 ? open.from < pos && pos <= close.to : open.from <= pos && pos < close.to,
+        )
+      if (pair) {
+        const { open, close } = pair
+        return {
+          from: open.from,
+          to: close.to,
+          contentFrom: open.to,
+          contentTo: close.from,
+          kind: "mark",
+        }
+      }
       const rule = WRAP[node.name]
       if (rule) {
         if (!toggles[rule.toggle]) break

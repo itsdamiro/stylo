@@ -20,6 +20,7 @@ The records moved to [`docs/decisions/`](./decisions/README.md) (ADR-013, 2026-1
 
 | Date       | Entry                                                                                                                                                                                   |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-31 | [Underline, drawn](./journal/2026-12/2026-12-31_underline-drawn.md)                                                                                                                     |
 | 2026-12-31 | [The public API, settled before 1.0](./journal/2026-12/2026-12-31_api-settled-before-1-0.md)                                                                                            |
 | 2026-12-30 | [Read-only means read-only](./journal/2026-12/2026-12-30_read-only-and-headings.md)                                                                                                     |
 | 2026-12-30 | [The first click on a wikilink on the canvas](./journal/2026-12/2026-12-30_wikilink-first-click.md)                                                                                     |

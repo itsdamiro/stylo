@@ -1,9 +1,10 @@
 import { Facet } from "@codemirror/state"
 
 /**
- * Whether `Mod-u` underlines: only while the host has the `underline` button on
- * the bar (ADR-020), because the `<u>` it writes shows as text where inline HTML
- * is not rendered. Follows the `toolbar` prop; read by the keymap and table cells.
+ * Whether underline is offered: `Mod-u`, the Format menu's row and the selection
+ * bar's default button. On while `underline` is in `toolbar.items`, as it is by
+ * default (ADR-021), so a host whose own renderer drops `<u>` turns all of it off
+ * in one place. Follows the `toolbar` prop.
  */
 export const underlineKeyFacet = Facet.define<boolean, boolean>({
   combine: (values) => values[0] ?? false,

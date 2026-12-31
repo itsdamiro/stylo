@@ -1,38 +1,70 @@
-import type { InlineStr } from "./inline-ops"
+import { applyChanges, type InlineOp, type InlineStr, wordAt } from "./inline-ops"
 
-/** The `<u>…</u>` span of `text` covering `head` (case-insensitive), or `null`. */
-export function underlineAtIn(
-  text: string,
-  head: number,
-): { from: number; to: number; inner: string } | null {
-  const re = /<u>([\s\S]*?)<\/u>/gi
-  for (let m: RegExpExecArray | null; (m = re.exec(text));) {
-    const from = m.index
-    const to = from + m[0].length
-    if (head >= from && head <= to) return { from, to, inner: m[1] ?? "" }
+const OPEN = "<u>"
+const CLOSE = "</u>"
+
+interface UnderlineSpan {
+  from: number
+  to: number
+  inner: string
+}
+
+/**
+ * The `<u>…</u>` spans of `text`, in either letter case, a nested one before the
+ * one around it. A tag with a backslash before it, or with no partner, is text.
+ */
+export function underlineSpans(text: string): UnderlineSpan[] {
+  const opened: number[] = []
+  const spans: UnderlineSpan[] = []
+  for (const tag of text.matchAll(/(?<!\\)<(\/?)u>/gi)) {
+    if (!tag[1]) {
+      opened.push(tag.index)
+      continue
+    }
+    const from = opened.pop()
+    if (from === undefined) continue
+    const inner = text.slice(from + OPEN.length, tag.index)
+    spans.push({ from, to: tag.index + CLOSE.length, inner })
   }
-  return null
+  return spans
+}
+
+/** The innermost `<u>…</u>` span of `text` that holds all of `[from, to]`, or `null`. */
+export function underlineAtIn(text: string, from: number, to = from): UnderlineSpan | null {
+  return underlineSpans(text).find((s) => from >= s.from && to <= s.to) ?? null
 }
 
 /**
  * Toggle `<u>…</u>` around `[from, to)` of `text`. Markdown has no underline, so
- * this is a raw HTML tag pair — it renders wherever the host renders inline HTML
- * (Obsidian, GitHub). Wrap the slice, or unwrap a span the caret is already in
- * to its inner text.
+ * this is an HTML tag pair, which Stylo draws (ADR-021); GitHub, for one, drops
+ * it. Unwrap the span that holds the range, else wrap it; a bare caret in a word
+ * takes the word, as {@link wrapOp} does.
  */
-export function underlineString(text: string, from: number, to: number): InlineStr {
-  const hit = underlineAtIn(text, from)
+export function underlineOp(text: string, from: number, to: number): InlineOp {
+  const hit = underlineAtIn(text, from, to)
   if (hit) {
     return {
-      text: text.slice(0, hit.from) + hit.inner + text.slice(hit.to),
+      changes: [
+        { from: hit.from, to: hit.from + OPEN.length, insert: "" },
+        { from: hit.to - CLOSE.length, to: hit.to, insert: "" },
+      ],
       from: hit.from,
       to: hit.from + hit.inner.length,
     }
   }
-  const inner = text.slice(from, to) || "text"
+  const range = (from === to && wordAt(text, from)) || { from, to }
   return {
-    text: text.slice(0, from) + `<u>${inner}</u>` + text.slice(to),
-    from: from + 3, // past `<u>`
-    to: from + 3 + inner.length,
+    changes: [
+      { from: range.from, to: range.from, insert: OPEN },
+      { from: range.to, to: range.to, insert: CLOSE },
+    ],
+    from: range.from + OPEN.length,
+    to: range.to + OPEN.length,
   }
+}
+
+/** {@link underlineOp} resolved against a plain string, for editing one table cell. */
+export function underlineString(text: string, from: number, to: number): InlineStr {
+  const op = underlineOp(text, from, to)
+  return { text: applyChanges(text, op.changes), from: op.from, to: op.to }
 }

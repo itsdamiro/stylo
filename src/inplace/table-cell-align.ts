@@ -10,6 +10,10 @@ export interface Piece {
 export function align(cell: HTMLElement, source: string): Piece[] | null {
   const pieces: Piece[] = []
   let at = 0
+  const tagEnd = (tag: RegExp, from: number): number => {
+    tag.lastIndex = from
+    return tag.exec(source) ? tag.lastIndex : -1
+  }
   const visit = (parent: Node): boolean => {
     for (const n of parent.childNodes) {
       if (n instanceof Text) {
@@ -31,6 +35,15 @@ export function align(cell: HTMLElement, source: string): Piece[] | null {
         const close = open < 0 ? -1 : source.indexOf("$", open + 1)
         if (close < 0) return false
         at = close + 1
+      } else if ((n as Element).classList?.contains("cm-inplace-underline")) {
+        // Step over the tags, or a "u" in the text is found inside one of them.
+        const open = tagEnd(/<u>/gi, at)
+        if (open < 0) return false
+        at = open
+        if (!visit(n)) return false
+        const close = tagEnd(/<\/u>/gi, at)
+        if (close < 0) return false
+        at = close
       } else if (!visit(n)) return false
     }
     return true

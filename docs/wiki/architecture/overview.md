@@ -41,7 +41,7 @@ flowchart LR
 
   subgraph Stylo["<Stylo>"]
     CM["CodeMirror 6\nsource surface"]
-    PIPE["unified pipeline\nremark-parse → gfm → math → frontmatter\n→ wikilinks → rehype → rehype-katex"]
+    PIPE["unified pipeline\nremark-parse → gfm → math → frontmatter\n→ wikilinks → underline → rehype → rehype-katex"]
     PREVIEW["Preview pane\n(React elements + KaTeX)"]
   end
 

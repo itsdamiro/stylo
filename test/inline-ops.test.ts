@@ -1,6 +1,6 @@
 import { expect, test } from "vitest"
 import { markedContentAt } from "../src/toolbar/marked-content"
-import { wrapString } from "../src/toolbar/inline-ops"
+import { underlineString, wrapString } from "../src/toolbar/inline-ops"
 
 /** Char span of `markedContentAt`, sliced back to text for readability. */
 function content(text: string, pos: number): string | null {
@@ -46,4 +46,25 @@ test("wrapString unbolds the exact span markedContentAt reports", () => {
   const t = "x **alpha beta** y"
   const run = markedContentAt(t, 5)!
   expect(wrapString(t, run.from, run.to, "**").text).toBe("x alpha beta y")
+})
+
+test("underlineString takes the word at a caret, and toggles off a phrase that holds a pair", () => {
+  expect(underlineString("one word two", 6, 6).text).toBe("one <u>word</u> two")
+  const once = underlineString("a <u>b</u> c", 0, 12)
+  expect(once.text).toBe("<u>a <u>b</u> c</u>")
+  expect(underlineString(once.text, once.from, once.to)).toEqual({
+    text: "a <u>b</u> c",
+    from: 0,
+    to: 12,
+  })
+  // a selection that starts inside a pair and ends outside it is not held by it
+  expect(underlineString("a <u>b</u> c", 2, 12).text).toBe("a <u><u>b</u> c</u>")
+  expect(underlineString("\\<u>a</u>", 5, 5).text).toBe("\\<u><u>a</u></u>")
+})
+
+test("markedContentAt takes an underlined phrase, or the closer mark inside it", () => {
+  expect(markedContentAt("a <u>two words</u> b", 8)).toEqual({ from: 5, to: 14 })
+  expect(markedContentAt("<u>x **bold** y</u>", 8)).toEqual({ from: 7, to: 11 })
+  expect(markedContentAt("a <u>two words</u> b", 1)).toBeNull()
+  expect(markedContentAt("a <u></u> b", 5)).toBeNull()
 })

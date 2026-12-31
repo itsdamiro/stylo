@@ -71,3 +71,15 @@ test("with embeds, ![[ref]] in a cell is kept literal — no chip, no transclusi
   // still recurses through marks
   expect(shape("**bold ![[x]]**", true)).toBe("<strong>bold ![[x]]</strong>")
 })
+
+test("underline, with marks inside, in either case; an escaped or attributed tag is text", () => {
+  expect(shape("a <u>b **c**</u> d")).toBe("a <u>b <strong>c</strong></u> d")
+  expect(shape("a <U>b</U> c")).toBe("a <u>b</u> c")
+  expect(shape("**<u>b</u>**")).toBe("<strong><u>b</u></strong>")
+  expect(shape("`<u>b</u>`")).toBe("<code><u>b</u></code>") // literal text in the code
+  expect(shape("a \\<u>b</u>")).toBe("a \\<u>b</u>")
+  expect(shape("<u>x\\</u> y</u>")).toBe("<u>x\\</u> y</u>")
+  const host = document.createElement("div")
+  host.append(renderInline('\\<u>a</u> `<u>b</u>` <u class="k">c</u> <u></u>'))
+  expect(host.querySelector("u")).toBeNull()
+})

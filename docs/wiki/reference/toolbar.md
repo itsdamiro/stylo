@@ -156,7 +156,7 @@ The context menu and the table's structural menu are reachable on touch too — 
 | `bold`          | Wrap in `**…**`                                          | `Mod-b`                             |
 | `italic`        | Wrap in `*…*`                                            | `Mod-i`                             |
 | `strike`        | Wrap in `~~…~~`                                          | —                                   |
-| `underline`     | Wrap in `<u>…</u>` (raw HTML) — _not in the default bar_ | `Mod-u`, with the button on the bar |
+| `underline`     | Wrap in `<u>…</u>`                                       | `Mod-u`, with the button on the bar |
 | `code`          | Wrap in `` `…` ``                                        | —                                   |
 | `codeBlock`     | Fence the selected lines in ` ``` `                      | —                                   |
 | `link`          | `[text](url)`, or unlink                                 | `Mod-k`                             |
@@ -171,13 +171,15 @@ The context menu and the table's structural menu are reachable on touch too — 
 | `math`          | Wrap in `$…$`                                            | —                                   |
 | `mathBlock`     | Fence the selected lines in `$$`                         | —                                   |
 
-The default bar shows every id above **except `save`, `search`, `underline`, and `body`**, grouped by kind: history · headings · inline text (with `link` and `wikilink`) · the three list markers · block structure (`quote` `hr` `frontmatter` `table`) · code and math.
+The default bar shows every id above **except `save`, `search`, and `body`**, grouped by kind: history · headings · inline text (with `link` and `wikilink`) · the three list markers · block structure (`quote` `hr` `frontmatter` `table`) · code and math.
 
 `save` is opt-in: add it to `items` yourself. It renders **disabled** until an [`onSave`](./props.md) prop is wired, so it stays out of the default bar rather than sitting there greyed out for every consumer. `Mod-s` triggers the same path with or without the button; with no `onSave` handler it does nothing and the browser keeps the key. A "saved / saving" status pill is not built in — see the [auto-save guide](../guides/autosave.md).
 
 `search` is opt-in only as a button — the find / replace panel (`@codemirror/search`) is always active, and `Mod-f` opens it on every editing surface (`source`, `split`, `in-place`) whether or not the bar is mounted. `Mod-g` / `Mod-Shift-g` step through matches, `Mod-Alt-g` replaces, `Escape` closes. `preview` has no editor, so nothing happens there. Add `"search"` to `items` if you want a visible button as well — it shows pressed (`aria-pressed`, `data-active`) while the panel is open, the same convention as every other toggle button. It's also just another id in the palette `<StyloToolbarSettings>` offers, so a host letting end users customise their own bar needs no extra wiring to make find/replace one of the choices — see [the toolbar customizer](./toolbar-settings.md).
 
-`underline` is opt-in for a different reason: Markdown has no underline, so the command writes a raw `<u>…</u>` HTML pair. That renders underlined wherever the consuming app renders inline HTML (Obsidian, GitHub, anything running `rehype-raw` or similar). Stylo's own bundled `preview` does **not** enable raw HTML, so `<u>` tags there show through as text — enable it only if your render path handles inline HTML. For the same reason `Mod-u` underlines only while `"underline"` is in `toolbar.items`, and it follows a change to that list live. Without the button the key keeps CodeMirror's own meaning, undo selection, and in an editable table cell it does nothing.
+`underline` writes HTML, because Markdown has no underline: a `<u>…</u>` pair in the text. Stylo draws the pair as underlined text in `preview`, `split` and the in-place canvas, where the tags hide as `**` does; `source` shows them. Only the bare tag counts, in either letter case, with both ends in the same paragraph, heading, table cell or mark. A `<u>` with attributes stays text, and so does every other HTML tag. Two rare cases differ by surface: a rendered table cell also underlines a pair that crosses another mark (`<u>**x</u>**`), and the canvas can miss a pair when a `^` or `~` sits in two underlines with no space between them. The canvas class is `cm-inplace-underline`; `preview` draws a `<u>` element.
+
+**Leave `underline` out if you show the text with another renderer that does not draw it.** GitHub, for one, drops the tags and shows plain words; a renderer without HTML support may show them as text. `toolbar.items` is the one switch: a list without `"underline"`, or `toolbar={false}`, also takes away `Mod-u`, the row in the right-click **Format** menu and the selection bar's default button, and it follows a change to the prop live. Text that already holds a pair is still drawn. Without the button `Mod-u` keeps CodeMirror's own meaning, undo selection, and in an editable table cell it does nothing.
 
 `Mod` is `Cmd` on macOS and `Ctrl` elsewhere. The shortcuts are bound on the CodeMirror surface whether or not the visible bar is mounted; `toolbar={false}` does not remove them. `Mod-u` is the exception (see `underline` above).
 

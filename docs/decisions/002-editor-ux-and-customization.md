@@ -241,3 +241,7 @@ The items below are split into what the **first release** commits to and what is
 ## Amendment (2026-12-31): the names and types settled before 1.0
 
 [ADR-020](./020-public-api-before-1-0.md) changes three things described above: `toolbar.sticky` is `"top"`, `"bottom"` or `false` (no `true`), `toolbar.stickyVisibility` is `"always"` or `"focus"` (it was `"consistent"` or `"dynamic"`), and `Mod-u` underlines only while the `underline` button is on the bar.
+
+## Amendment (2026-12-31): underline is drawn, and on the default bar
+
+[ADR-021](./021-draw-underline.md) puts `underline` on the default bar, after `italic`, because Stylo now draws the `<u>…</u>` it writes. `toolbar.items` turns it off, and with it `Mod-u`, the Format menu's row and the selection bar's default button.

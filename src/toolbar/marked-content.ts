@@ -1,11 +1,11 @@
-import { esc } from "./inline-ops"
+import { esc, underlineAtIn } from "./inline-ops"
 import { linkAtIn } from "./link-ops"
 import { wikiLinkPartsIn } from "./wikilink-ops"
 
 /**
  * The span a right-click in a table cell should select so a Format toggle lands
  * cleanly: the text between the delimiters for an inline mark run
- * (`**bold phrase**`, `*em*`, `~~strike~~`, `` `code` ``), but the *whole*
+ * (`**bold phrase**`, `*em*`, `~~strike~~`, `<u>underline</u>`, `` `code` ``), but the *whole*
  * construct for a `[label](url)` link or `[[target|label]]` wikilink — its label
  * is not a Markdown context, so Bold must wrap the link, not sit inside it.
  * Returns `null` when `pos` is not in any run. Mirrors `wrapAt` on the canvas.
@@ -26,6 +26,12 @@ export function markedContentAt(text: string, pos: number): { from: number; to: 
         best = { from, to }
       }
     }
+  }
+  const underline = underlineAtIn(text, pos)
+  if (underline?.inner) {
+    const from = underline.from + "<u>".length
+    const to = from + underline.inner.length
+    if (pos >= from && pos <= to && (!best || to - from < best.to - best.from)) best = { from, to }
   }
   return best
 }

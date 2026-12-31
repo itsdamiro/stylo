@@ -23,6 +23,7 @@ export const DEFAULT_TOOLBAR_ITEMS: (ToolbarCommandId | "|")[] = [
   "|",
   "bold",
   "italic",
+  "underline",
   "strike",
   "link",
   "wikilink",

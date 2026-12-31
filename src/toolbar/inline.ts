@@ -1,7 +1,7 @@
 import { EditorSelection } from "@codemirror/state"
 import type { EditorState } from "@codemirror/state"
 import type { EditorView } from "@codemirror/view"
-import { esc, linkAtIn, underlineAtIn, wikiLinkAtIn, wrapOp } from "./inline-ops"
+import { esc, linkAtIn, underlineAtIn, underlineOp, wikiLinkAtIn, wrapOp } from "./inline-ops"
 
 /**
  * Toggle an inline wrapping mark (`**`, `*`, `~~`, `` ` ``, `$`) around each
@@ -131,42 +131,39 @@ export function wikiLinkActive(state: EditorState): boolean {
   return wikiLinkAt(state) !== null
 }
 
-/** The `<u>…</u>` span under the primary caret, in document coordinates. */
-function underlineAt(state: EditorState): { from: number; to: number; inner: string } | null {
-  const { head } = state.selection.main
-  const line = state.doc.lineAt(head)
-  const hit = underlineAtIn(line.text, head - line.from)
-  return hit ? { from: line.from + hit.from, to: line.from + hit.to, inner: hit.inner } : null
+/** The lines around `[from, to]` up to a blank one: a `<u>…</u>` can span the lines of a paragraph. */
+function paragraphAt(state: EditorState, from: number, to: number): { from: number; text: string } {
+  const { doc } = state
+  let first = doc.lineAt(from)
+  let last = doc.lineAt(to)
+  for (let n = first.number - 1; n >= 1 && doc.line(n).text.trim(); n--) first = doc.line(n)
+  for (let n = last.number + 1; n <= doc.lines && doc.line(n).text.trim(); n++) last = doc.line(n)
+  return { from: first.from, text: doc.sliceString(first.from, last.to) }
 }
 
 /**
- * Wrap the selection in `<u>…</u>` — a raw HTML tag pair, since Markdown has no
- * underline. With the caret already inside a `<u>` span, unwrap it: the inner
- * text stays, the tags go.
+ * Toggle `<u>…</u>` around each selection range: an HTML tag pair, since Markdown
+ * has no underline. The edit logic lives in {@link underlineOp}.
  */
 export function toggleUnderline(view: EditorView): boolean {
-  const existing = underlineAt(view.state)
-  if (existing) {
-    view.dispatch({
-      changes: { from: existing.from, to: existing.to, insert: existing.inner },
-      selection: EditorSelection.range(existing.from, existing.from + existing.inner.length),
-      scrollIntoView: true,
-    })
-    view.focus()
-    return true
-  }
-  const { from, to } = view.state.selection.main
-  const inner = view.state.sliceDoc(from, to) || "text"
   view.dispatch({
-    changes: { from, to, insert: `<u>${inner}</u>` },
-    selection: EditorSelection.range(from + 3, from + 3 + inner.length),
+    ...view.state.changeByRange((range) => {
+      const at = paragraphAt(view.state, range.from, range.to)
+      const op = underlineOp(at.text, range.from - at.from, range.to - at.from)
+      return {
+        changes: op.changes.map((c) => ({ ...c, from: c.from + at.from, to: c.to + at.from })),
+        range: EditorSelection.range(op.from + at.from, op.to + at.from),
+      }
+    }),
     scrollIntoView: true,
   })
   view.focus()
   return true
 }
 
-/** True when the primary caret sits inside a `<u>…</u>` span on its line. */
+/** True when a `<u>…</u>` span holds the whole primary selection. */
 export function underlineActive(state: EditorState): boolean {
-  return underlineAt(state) !== null
+  const { from, to } = state.selection.main
+  const at = paragraphAt(state, from, to)
+  return underlineAtIn(at.text, from - at.from, to - at.from) !== null
 }
